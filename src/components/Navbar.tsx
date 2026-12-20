@@ -39,7 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="bg-stone-900 dark:bg-stone-950 text-stone-200 py-1.5 px-4 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 border-b border-stone-800/50">
         <span className="text-amber-300 font-semibold">Campus Placement Special:</span>
         <span>
-          Get all {BOOKS.length} e-books for {formatPrice(BUNDLE_DEAL.price, 'INR')} (save{' '}
+          Get all {BUNDLE_DEAL.includedBookIds.length} placement e-books for {formatPrice(BUNDLE_DEAL.price, 'INR')} (save{' '}
           {BUNDLE_DEAL.savingsPercent}%) as PDF downloads
         </span>
         <button
@@ -68,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             href="#catalog"
             className="hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0"
           >
-            All {BOOKS.length} e-books
+            All {BUNDLE_DEAL.includedBookIds.length} placement e-books
           </a>
           <button
             onClick={onAddBundleToCart}

@@ -126,7 +126,7 @@ export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({
               Ready to eliminate placement stress?
             </h3>
             <p className="text-xs text-stone-400 max-w-lg">
-              Get all {BOOKS.length} books for {formatPrice(BUNDLE_DEAL.price, 'INR')}, or pick the one you need for your next drive.
+              Get all {BUNDLE_DEAL.includedBookIds.length} placement books for {formatPrice(BUNDLE_DEAL.price, 'INR')}, or pick the one you need for your next drive.
             </p>
           </div>
 
@@ -136,7 +136,7 @@ export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({
             onClick={onAddBundleToCart}
             className="px-6 py-3.5 text-xs font-bold bg-amber-300 hover:bg-amber-200 text-stone-950 rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow-md flex items-center gap-2"
           >
-            <span>Get all {BOOKS.length} books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
+            <span>Get all {BUNDLE_DEAL.includedBookIds.length} placement books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
             <ArrowRight className="w-4 h-4" />
           </motion.button>
         </motion.div>

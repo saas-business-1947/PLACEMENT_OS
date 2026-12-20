@@ -49,7 +49,7 @@ export const PricingPage = () => (
         </li>
       ))}
       <li>
-        {BUNDLE_DEAL.title} (all {BOOKS.length} books): {formatPrice(BUNDLE_DEAL.price, 'INR')}
+        {BUNDLE_DEAL.title} (all {BUNDLE_DEAL.includedBookIds.length} placement books): {formatPrice(BUNDLE_DEAL.price, 'INR')}
       </li>
     </ul>
     <p>Each purchase is a one-time payment for a PDF you can keep. There are no subscriptions.</p>

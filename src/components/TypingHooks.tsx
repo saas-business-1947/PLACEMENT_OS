@@ -118,7 +118,7 @@ export const TypingHooks: React.FC<TypingHooksProps> = ({ onAddBundleToCart }) =
             Final Year Survival Blueprint
           </span>
           <span aria-hidden="true">·</span>
-          <span>{BOOKS.length} placement e-books</span>
+          <span>{BOOKS.length} placement and career e-books</span>
         </div>
 
         {/* View Mode Toggle Button */}
@@ -256,7 +256,7 @@ export const TypingHooks: React.FC<TypingHooksProps> = ({ onAddBundleToCart }) =
                 onClick={onAddBundleToCart}
                 className="font-semibold text-stone-900 dark:text-amber-300 hover:underline flex items-center gap-1 cursor-pointer"
               >
-                <span>Get all {BOOKS.length} books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
+                <span>Get all {BUNDLE_DEAL.includedBookIds.length} placement books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}

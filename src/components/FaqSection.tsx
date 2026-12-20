@@ -37,7 +37,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'How does the bundle work?',
     answer:
-      `The bundle gives you all ${BOOKS.length} e-books (aptitude, coding round and interview answers) for ${formatPrice(BUNDLE_DEAL.price, 'INR')} instead of ${formatPrice(BUNDLE_DEAL.originalPrice, 'INR')} bought separately. You keep the PDFs.`,
+      `The bundle gives you all ${BUNDLE_DEAL.includedBookIds.length} placement e-books (aptitude, coding round and interview answers) for ${formatPrice(BUNDLE_DEAL.price, 'INR')} instead of ${formatPrice(BUNDLE_DEAL.originalPrice, 'INR')} bought separately. You keep the PDFs. The career skills books are sold separately.`,
   },
 ];
 

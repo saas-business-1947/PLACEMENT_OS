@@ -39,6 +39,7 @@ export const Catalog: React.FC<CatalogProps> = ({
     'Aptitude & Rounds',
     'Coding Round',
     'Interviews',
+    'Career Skills',
   ];
 
   const filteredBooks = useMemo(() => {
@@ -81,7 +82,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                   All-In-One Campus Bundle
                 </span>
                 <span className="text-xs text-stone-300 font-mono">
-                  {BOOKS.length} e-books · {formatPrice(BUNDLE_DEAL.price, 'INR')} total
+                  {BUNDLE_DEAL.includedBookIds.length} e-books · {formatPrice(BUNDLE_DEAL.price, 'INR')} total
                 </span>
               </div>
 
@@ -96,7 +97,7 @@ export const Catalog: React.FC<CatalogProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-stone-300 mb-6">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>All {BOOKS.length} e-books as PDF</span>
+                  <span>All {BUNDLE_DEAL.includedBookIds.length} e-books as PDF</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -127,7 +128,7 @@ export const Catalog: React.FC<CatalogProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-stone-300 mb-4">
-                <span className="px-1.5 py-0.5 rounded bg-amber-300 text-stone-950 font-bold">All {BOOKS.length} → {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
+                <span className="px-1.5 py-0.5 rounded bg-amber-300 text-stone-950 font-bold">All {BUNDLE_DEAL.includedBookIds.length} → {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
               </div>
 
               <motion.button
@@ -137,7 +138,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                 className="w-full py-3 px-5 text-xs font-bold text-stone-900 bg-amber-300 hover:bg-amber-200 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <Zap className="w-4 h-4 fill-stone-900" />
-                <span>Get all {BOOKS.length} books for {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
+                <span>Get all {BUNDLE_DEAL.includedBookIds.length} placement books for {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
               </motion.button>
             </div>
           </div>
