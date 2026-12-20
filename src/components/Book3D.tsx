@@ -1,18 +1,44 @@
 import React from 'react';
 import type { Book } from '../data/books';
 
-/** Spine colour for each book, matched to the top band of its cover. */
+/** Spine colour for each book, matched to the background of its cover. */
 export const BOOK_ACCENTS: Record<string, string> = {
-  'aptitude-pack': '#14532D',
-  'coding-round-pack': '#0F172A',
-  'interview-answers-pack': '#7C2D12',
+  'aptitude-pack': '#FFD23F',
+  'coding-round-pack': '#0E0E10',
+  'interview-answers-pack': '#EF4B33',
+  'sql-dbms-pack': '#2340D9',
+  'resume-job-hunt': '#F3EDE2',
+  'first-job-guide': '#7FD1AE',
+  'communication-skills': '#0B6E4F',
+  'leadership-mentorship': '#F26B1D',
+  'sales-persuasion': '#FF5FA2',
+  entrepreneurship: '#00A6A6',
+};
+
+/** Short titles that fit on a narrow spine. */
+const SPINE_LABELS: Record<string, string> = {
+  'aptitude-pack': 'Aptitude',
+  'coding-round-pack': 'Coding Round',
+  'interview-answers-pack': 'Interview Answers',
+  'sql-dbms-pack': 'SQL & DBMS',
+  'resume-job-hunt': 'Resume & Job Hunt',
+  'first-job-guide': 'First Job',
+  'communication-skills': 'Communication',
+  'leadership-mentorship': 'Leadership',
+  'sales-persuasion': 'Sales',
+  entrepreneurship: 'Starting Up',
 };
 
 export const accentOf = (bookId: string) => BOOK_ACCENTS[bookId] ?? '#3f3a33';
 
-/** Short title for the spine, so it fits on a narrow book. */
-const spineTitle = (book: Book) =>
-  book.title.replace('Mass-Recruiter ', '').replace(' Pack', '');
+/** Dark ink on light spines, light ink on dark ones. */
+export const inkOn = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#141414' : 'rgba(255,255,255,0.92)';
+};
+
+const spineTitle = (book: Book) => SPINE_LABELS[book.id] ?? book.title;
 
 interface Book3DProps {
   book: Book;
@@ -49,6 +75,7 @@ export const Book3D: React.FC<Book3DProps> = ({
     '--ry': `${rotateY}deg`,
     '--rx': `${rotateX}deg`,
     '--spine': accentOf(book.id),
+    '--spine-ink': inkOn(accentOf(book.id)),
     ...style,
   } as React.CSSProperties;
 

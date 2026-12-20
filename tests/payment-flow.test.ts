@@ -6,7 +6,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 
-import { CATALOG, quote } from '../src/data/catalog';
+import { BUNDLE_BOOK_IDS, CATALOG, quote } from '../src/data/catalog';
 import { onRequestPost as createOrder } from '../functions/api/create-order';
 import { onRequestPost as verifyPayment } from '../functions/api/verify-payment';
 import { onRequestPost as webhook } from '../functions/api/razorpay-webhook';
@@ -113,7 +113,7 @@ const sign = (orderId: string, paymentId: string, secret = env.RAZORPAY_KEY_SECR
 
 const buyer = { name: 'Asha', email: 'asha@example.test', phone: '9999999999' };
 
-async function startOrder(bookIds = CATALOG.map((b) => b.id)) {
+async function startOrder(bookIds: string[] = [...BUNDLE_BOOK_IDS]) {
   const res = await createOrder({ request: post('/api/create-order', { bookIds, ...buyer }), env });
   assert.equal(res.status, 200, await res.clone().text());
   return (await res.json()) as { orderId: string; amount: number };
@@ -167,15 +167,23 @@ beforeEach(() => {
 
 /* ---------------- cart and price ---------------- */
 
-test('price: duplicates and unknown ids are ignored, all three cost the bundle price', () => {
+test('price: duplicates and unknown ids are ignored, the three placement books cost the bundle price', () => {
   assert.equal(quote(['aptitude-pack', 'aptitude-pack', 'nope']).total, 149);
-  assert.equal(quote(CATALOG.map((b) => b.id)).total, 299);
+  assert.equal(quote([...BUNDLE_BOOK_IDS]).total, 299);
   assert.equal(quote([]).items.length, 0);
+});
+
+test('price: other books are added at their own price on top of the bundle', () => {
+  const extra = CATALOG.find((b) => !BUNDLE_BOOK_IDS.includes(b.id))!;
+  assert.equal(quote([...BUNDLE_BOOK_IDS, extra.id]).total, 299 + extra.price);
+  const all = quote(CATALOG.map((b) => b.id));
+  const extrasTotal = CATALOG.filter((b) => !BUNDLE_BOOK_IDS.includes(b.id)).reduce((t, b) => t + b.price, 0);
+  assert.equal(all.total, 299 + extrasTotal);
 });
 
 test('create-order: server sets the price, ignoring anything the browser sends', async () => {
   const res = await createOrder({
-    request: post('/api/create-order', { bookIds: CATALOG.map((b) => b.id), amount: 1, price: 1, ...buyer }),
+    request: post('/api/create-order', { bookIds: [...BUNDLE_BOOK_IDS], amount: 1, price: 1, ...buyer }),
     env,
   });
   const data = await res.json();

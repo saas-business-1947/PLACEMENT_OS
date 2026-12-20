@@ -22,7 +22,7 @@ interface NavbarProps {
 /** Three spines standing side by side: the store's mark. */
 export const SpineMark: React.FC<{ className?: string }> = ({ className = '' }) => (
   <span className={`inline-flex items-end gap-[3px] ${className}`} aria-hidden="true">
-    {BOOKS.map((book, i) => (
+    {BOOKS.filter((b) => BUNDLE_DEAL.includedBookIds.includes(b.id)).map((book, i) => (
       <span
         key={book.id}
         className="block w-[7px] rounded-[1.5px]"
@@ -50,7 +50,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-paper/90 dark:bg-night/90 backdrop-blur-md border-b border-rule/70 dark:border-stone-800 transition-colors">
       <div className="bg-ink text-stone-300 text-[12px] py-2 px-4 text-center dark:bg-black">
-        All {BOOKS.length} e-books for{' '}
+        All {BUNDLE_DEAL.includedBookIds.length} placement e-books for{' '}
         <span className="text-white font-semibold">{formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
         <span className="text-stone-500"> · PDF · pay by UPI through Razorpay · </span>
         <button onClick={onAddBundleToCart} className="underline underline-offset-4 decoration-clay hover:text-white cursor-pointer">
@@ -67,6 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav className="hidden md:flex items-center gap-8 text-[14px] font-medium">
           <a href="#catalog" className={link}>The books</a>
           <a href="#bundle" className={link}>Bundle</a>
+          <a href="#career" className={link}>Career skills</a>
           <button onClick={onOpenSampleReader} className={link}>Free chapter</button>
           <a href="#faq" className={link}>Questions</a>
         </nav>

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { CartItem } from '../types';
 import { BUNDLE_DEAL, MULTI_BOOK_TIERS } from '../data/books';
 import { formatPrice } from '../utils/format';
-import { CATALOG, quote } from '../data/catalog';
+import { quote } from '../data/catalog';
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 
 interface CartDrawerProps {
@@ -35,7 +35,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const nextTier = MULTI_BOOK_TIERS.find((tier) => items.length < tier.count);
 
-  const hasAllBooks = items.length >= CATALOG.length;
+  const hasAllBooks = BUNDLE_DEAL.includedBookIds.every((id) => items.some((item) => item.book.id === id));
 
   return (
     <AnimatePresence>
@@ -99,7 +99,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     all {nextTier.count}.
                   </>
                 ) : (
-                  <>Get all {CATALOG.length} books for <strong>{formatPrice(BUNDLE_DEAL.price, 'INR')}</strong>.</>
+                  <>Get all {BUNDLE_DEAL.includedBookIds.length} placement books for <strong>{formatPrice(BUNDLE_DEAL.price, 'INR')}</strong>.</>
                 )}
               </p>
               <div className="flex flex-wrap gap-1.5 text-[10px] font-mono">
@@ -120,7 +120,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 onClick={onUpgradeToBundle}
                 className="w-full py-2 px-3 text-xs font-bold bg-orange-300 hover:bg-orange-400 text-stone-900 rounded-lg transition-colors cursor-pointer"
               >
-                Get all {CATALOG.length} books for {formatPrice(BUNDLE_DEAL.price, 'INR')}
+                Get all {BUNDLE_DEAL.includedBookIds.length} placement books for {formatPrice(BUNDLE_DEAL.price, 'INR')}
               </button>
             </div>
           )}
@@ -131,7 +131,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 Your cart is empty
               </p>
               <p className="text-xs text-stone-500 dark:text-stone-400 max-w-xs mx-auto mb-6">
-                Pick a book, or get all {CATALOG.length} for {formatPrice(BUNDLE_DEAL.price, 'INR')}.
+                Pick a book, or get all {BUNDLE_DEAL.includedBookIds.length} placement books for {formatPrice(BUNDLE_DEAL.price, 'INR')}.
               </p>
               <button
                 onClick={onClose}

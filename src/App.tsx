@@ -147,15 +147,19 @@ export default function App() {
   };
 
   const handleAddBundleToCart = () => {
-    const availableBooks = BOOKS.filter((book) => book.available);
-    if (availableBooks.length < BOOKS.length) {
+    const bundleBooks = BOOKS.filter((book) => BUNDLE_DEAL.includedBookIds.includes(book.id));
+    const availableBooks = bundleBooks.filter((book) => book.available);
+    if (availableBooks.length < bundleBooks.length) {
       showNotification('The bundle opens once all the books are ready.');
       return;
     }
     // All books go in at their normal price; the bundle price is applied in the bag.
-    setCartItems(availableBooks.map((book) => ({ book, quantity: 1, format: 'PDF' })));
+    setCartItems((prev) => [
+      ...prev.filter((item) => !BUNDLE_DEAL.includedBookIds.includes(item.book.id)),
+      ...availableBooks.map((book) => ({ book, quantity: 1, format: 'PDF' })),
+    ]);
     setIsCartOpen(true);
-    showNotification(`All ${BOOKS.length} e-books added. The bundle price of ₹${BUNDLE_DEAL.price} is applied in the bag.`);
+    showNotification(`All ${bundleBooks.length} placement e-books added. The bundle price of ₹${BUNDLE_DEAL.price} is applied in the bag.`);
   };
 
   // Each e-book is bought once, so quantity can only go down to zero (removal).

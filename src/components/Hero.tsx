@@ -22,6 +22,7 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
   const tiltRef = useRef<HTMLDivElement>(null);
   const prices = books.map((b) => b.price);
   const noneAvailable = books.every((b) => !b.available);
+  const shelfBooks = books.filter((b) => BUNDLE_DEAL.includedBookIds.includes(b.id));
 
   // The shelf turns a little toward the pointer. Off for people who ask for less motion.
   useEffect(() => {
@@ -62,12 +63,12 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
             Placement season · PDF e-books
           </p>
           <h1 className="font-editorial text-[44px] leading-[1.02] sm:text-6xl lg:text-[68px] font-medium tracking-[-0.02em] text-ink dark:text-stone-50">
-            Three short books for the three rounds that decide{' '}
+            Books for the three rounds that decide{' '}
             <em className="font-normal text-clay dark:text-orange-300">your offer.</em>
           </h1>
           <p className="mt-6 text-[17px] leading-relaxed text-ink-soft dark:text-stone-400 max-w-[34rem]">
             Solved aptitude questions, the coding patterns that keep coming back, and interview answers you can make your
-            own. Written for freshers facing mass-recruiter tests.
+            own. Plus {books.length - shelfBooks.length} career skills books for the job hunt and your first year at work.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -79,7 +80,7 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
               <ArrowDown className="w-4 h-4" />
             </a>
             <button
-              onClick={() => onOpenSampleReader(books[0])}
+              onClick={() => onOpenSampleReader(shelfBooks[0] ?? books[0])}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-ink/25 text-ink text-[15px] font-semibold hover:border-ink hover:bg-paper-deep dark:border-stone-600 dark:text-stone-100 dark:hover:bg-night-raised transition-colors cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
@@ -95,12 +96,12 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
               </dd>
             </div>
             <div>
-              <dt className="text-ink-soft dark:text-stone-500">All three</dt>
+              <dt className="text-ink-soft dark:text-stone-500">Placement bundle</dt>
               <dd className="mt-1 font-editorial text-xl text-ink dark:text-stone-100">{formatPrice(BUNDLE_DEAL.price, 'INR')}</dd>
             </div>
             <div>
-              <dt className="text-ink-soft dark:text-stone-500">Format</dt>
-              <dd className="mt-1 font-editorial text-xl text-ink dark:text-stone-100">PDF</dd>
+              <dt className="text-ink-soft dark:text-stone-500">Books</dt>
+              <dd className="mt-1 font-editorial text-xl text-ink dark:text-stone-100">{books.length} PDFs</dd>
             </div>
           </dl>
 
@@ -119,7 +120,7 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
               className="relative flex items-end justify-center"
               style={{ transformStyle: 'preserve-3d', transition: 'transform 0.6s cubic-bezier(0.2,0.7,0.2,1)' }}
             >
-              {books.slice(0, 3).map((book, i) => {
+              {shelfBooks.map((book, i) => {
                 const pose = SHELF_POSES[i];
                 return (
                   <button

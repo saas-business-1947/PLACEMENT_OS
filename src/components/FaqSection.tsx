@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { BOOKS, BUNDLE_DEAL } from '../data/books';
+import { BUNDLE_DEAL } from '../data/books';
 import { formatPrice } from '../utils/format';
 
 interface FaqItem {
@@ -36,10 +36,10 @@ const FAQS: FaqItem[] = [
   },
   {
     question: 'How does the bundle work?',
-    answer: `The bundle gives you all ${BOOKS.length} e-books for ${formatPrice(BUNDLE_DEAL.price, 'INR')} instead of ${formatPrice(
+    answer: `The bundle gives you the ${BUNDLE_DEAL.includedBookIds.length} placement e-books (aptitude, coding round and interview answers) for ${formatPrice(BUNDLE_DEAL.price, 'INR')} instead of ${formatPrice(
       BUNDLE_DEAL.originalPrice,
       'INR'
-    )} bought separately. You keep the PDFs.`,
+    )} bought separately. You keep the PDFs. The other books are sold on their own.`,
   },
 ];
 
