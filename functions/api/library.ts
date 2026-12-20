@@ -1,11 +1,14 @@
-import { Ctx, downloadLinks, getOrder, json, safeEqual, sha256Hex } from '../_lib/server';
+import { Ctx, downloadLinks, getOrder, json, missingConfig, safeEqual, sha256Hex } from '../_lib/server';
 
 /** GET /api/library?order=...&token=...  (link from the receipt email) */
 export const onRequestGet = async ({ request, env }: Ctx) => {
+  const notReady = missingConfig(env, ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']);
+  if (notReady) return notReady;
+
   const url = new URL(request.url);
   const orderId = url.searchParams.get('order') || '';
   const token = url.searchParams.get('token') || '';
-  if (!orderId || !token) return json({ error: 'This link is incomplete.' }, 400);
+  if (!orderId || !token || token.length > 128) return json({ error: 'This link is incomplete.' }, 400);
 
   try {
     const order = await getOrder(env, orderId);

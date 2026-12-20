@@ -1,11 +1,14 @@
-import { quote } from '../../src/data/catalog';
-import { Ctx, db, json, razorpay, randomToken, sha256Hex } from '../_lib/server';
+import { CATALOG, quote } from '../../src/data/catalog';
+import { Ctx, db, json, missingConfig, razorpay, randomToken, sha256Hex } from '../_lib/server';
 
 /**
  * POST /api/create-order  { bookIds: string[], name, email, phone? }
  * The price is worked out here from catalog.ts, never taken from the browser.
  */
 export const onRequestPost = async ({ request, env }: Ctx) => {
+  const notReady = missingConfig(env, ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']);
+  if (notReady) return notReady;
+
   let body: { bookIds?: unknown; name?: unknown; email?: unknown; phone?: unknown };
   try {
     body = await request.json();
@@ -13,10 +16,12 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
     return json({ error: 'Invalid request.' }, 400);
   }
 
-  const bookIds = Array.isArray(body.bookIds) ? body.bookIds.filter((x): x is string => typeof x === 'string') : [];
+  const rawIds = Array.isArray(body.bookIds) ? body.bookIds : [];
+  if (rawIds.length > CATALOG.length * 2) return json({ error: 'Invalid request.' }, 400);
+  const bookIds = rawIds.filter((x): x is string => typeof x === 'string');
   const name = typeof body.name === 'string' ? body.name.trim().slice(0, 100) : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase().slice(0, 200) : '';
-  const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 20) : '';
+  const phone = typeof body.phone === 'string' ? body.phone.replace(/[^\d+ -]/g, '').trim().slice(0, 20) : '';
 
   if (!name) return json({ error: 'Please enter your name.' }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Please enter a valid email address.' }, 400);
@@ -42,7 +47,7 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
       }),
     });
 
-    const accessToken = randomToken();
+    // Placeholder hash: the real library token is made when the receipt is emailed.
     await db(env, 'orders', {
       method: 'POST',
       body: JSON.stringify({
@@ -53,7 +58,7 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
         phone: phone || null,
         book_ids: ids,
         amount_paise: amountPaise,
-        access_token_hash: await sha256Hex(accessToken),
+        access_token_hash: await sha256Hex(randomToken()),
       }),
     });
 

@@ -36,6 +36,18 @@ export interface OrderRow {
   email_sent: boolean;
 }
 
+/**
+ * Returns a 503 response when a secret the endpoint needs is not set, so a
+ * missing key can never be mistaken for a valid one (for example an empty
+ * webhook secret). Returns null when everything is configured.
+ */
+export function missingConfig(env: Env, keys: (keyof Env)[]) {
+  const missing = keys.filter((k) => !env[k] || String(env[k]).trim() === '');
+  if (missing.length === 0) return null;
+  console.error(`Missing settings: ${missing.join(', ')}`);
+  return json({ error: 'Payments are not switched on yet. Please try again later.' }, 503);
+}
+
 export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -123,6 +135,35 @@ export async function markPaid(env: Env, razorpayOrderId: string, paymentId: str
   return getOrder(env, razorpayOrderId);
 }
 
+/**
+ * Checks a Razorpay payment against our order and captures it if it is only
+ * authorized. Returns the captured payment, or an error message.
+ */
+export async function confirmPayment(
+  env: Env,
+  order: OrderRow,
+  paymentId: string
+): Promise<{ ok: true; payment: Record<string, any> } | { ok: false; status: number; error: string }> {
+  let payment = await razorpay(env, `payments/${encodeURIComponent(paymentId)}`, { method: 'GET' });
+  if (
+    payment.order_id !== order.razorpay_order_id ||
+    payment.amount !== order.amount_paise ||
+    payment.currency !== 'INR'
+  ) {
+    return { ok: false, status: 400, error: 'Payment does not match this order.' };
+  }
+  if (payment.status === 'authorized') {
+    payment = await razorpay(env, `payments/${encodeURIComponent(paymentId)}/capture`, {
+      method: 'POST',
+      body: JSON.stringify({ amount: order.amount_paise, currency: 'INR' }),
+    });
+  }
+  if (payment.status !== 'captured') {
+    return { ok: false, status: 402, error: 'Payment is not complete yet. If money left your account, email us.' };
+  }
+  return { ok: true, payment };
+}
+
 /* ---------- Downloads ---------- */
 
 /** Download links for a paid order, valid for one hour. */
@@ -131,7 +172,8 @@ export async function downloadLinks(env: Env, order: OrderRow) {
   for (const id of order.book_ids) {
     const book = getCatalogItem(id);
     if (!book) continue;
-    const res = await fetch(`${env.SUPABASE_URL}/storage/v1/object/sign/books/${encodeURIComponent(book.pdfPath)}`, {
+    const objectPath = book.pdfPath.split('/').map(encodeURIComponent).join('/');
+    const res = await fetch(`${env.SUPABASE_URL}/storage/v1/object/sign/books/${objectPath}`, {
       method: 'POST',
       headers: {
         apikey: env.SUPABASE_SERVICE_ROLE_KEY,

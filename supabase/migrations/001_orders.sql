@@ -21,6 +21,8 @@ create table if not exists public.orders (
 create index if not exists orders_email_idx on public.orders (email);
 
 alter table public.orders enable row level security;
+-- Belt and braces: the public (anon) and signed-in roles get no access at all.
+revoke all on public.orders from anon, authenticated;
 
 -- The old cart_items and wishlist_ids tables were shared by every visitor.
 -- The site no longer uses them. Drop them once you've checked nothing else does:
@@ -29,6 +31,12 @@ alter table public.orders enable row level security;
 
 -- Private bucket for the PDFs. Files are only reachable through signed links
 -- that the server creates after payment.
-insert into storage.buckets (id, name, public)
-values ('books', 'books', false)
-on conflict (id) do update set public = false;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('books', 'books', false, 52428800, array['application/pdf'])
+on conflict (id) do update
+  set public = false, file_size_limit = 52428800, allowed_mime_types = array['application/pdf'];
+
+-- Do NOT add any storage policy that lets anon or authenticated users read the
+-- "books" bucket. With no policy, only the server (service role) can create
+-- download links. Check with:
+--   select policyname, roles, cmd, qual from pg_policies where schemaname = 'storage';
