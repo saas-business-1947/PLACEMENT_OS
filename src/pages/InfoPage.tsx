@@ -2,7 +2,7 @@ import React from 'react';
 import { BUSINESS } from '../config/business';
 
 export const InfoPage: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#0c0c0e] text-stone-900 dark:text-stone-100">
+  <div className="min-h-screen bg-paper dark:bg-night text-stone-900 dark:text-stone-100">
     <header className="border-b border-stone-200 dark:border-stone-800">
       <div className="max-w-3xl mx-auto px-6 py-5 flex items-center justify-between">
         <a href="/" className="font-editorial text-xl font-bold">

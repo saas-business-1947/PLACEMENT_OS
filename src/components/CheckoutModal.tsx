@@ -34,7 +34,7 @@ const loadRazorpay = () =>
   });
 
 const inputClass =
-  'w-full px-3 py-2 text-xs bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 rounded-lg text-stone-800 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-stone-800 dark:focus:ring-amber-400';
+  'w-full px-3 py-2 text-xs bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 rounded-lg text-stone-800 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-stone-800 dark:focus:ring-orange-400';
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, items, onOrderComplete }) => {
   const [step, setStep] = useState<'form' | 'success'>('form');
@@ -149,7 +149,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, i
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 16 }}
             transition={{ type: 'spring', damping: 26, stiffness: 300 }}
-            className="relative w-full max-w-2xl bg-[#FAF8F5] dark:bg-stone-900 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden my-8 z-10 transition-colors"
+            className="relative w-full max-w-2xl bg-paper dark:bg-stone-900 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden my-8 z-10 transition-colors"
           >
             <div className="px-6 py-5 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between bg-white dark:bg-stone-950">
               <div>
@@ -188,7 +188,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, i
                   )}
                   <div className="flex justify-between pt-2 border-t border-stone-100 dark:border-stone-800 text-base font-bold">
                     <span>Total</span>
-                    <span className="font-mono text-emerald-800 dark:text-amber-400">
+                    <span className="font-mono text-emerald-800 dark:text-orange-400">
                       {formatPrice(priceQuote.total, 'INR')}
                     </span>
                   </div>
@@ -225,7 +225,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, i
                   <button
                     type="submit"
                     disabled={isProcessing || unavailable.length > 0 || priceQuote.items.length === 0}
-                    className="w-full py-3.5 px-4 text-xs font-bold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 px-4 text-xs font-bold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-orange-400 dark:hover:bg-orange-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
                   >
                     {isProcessing ? 'Waiting for payment…' : `Pay ${formatPrice(priceQuote.total, 'INR')}`}
                   </button>
@@ -263,7 +263,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, i
                       className="p-4 bg-white dark:bg-stone-950 rounded-xl border border-stone-200/80 dark:border-stone-800 flex items-center justify-between gap-4 hover:border-stone-400"
                     >
                       <span className="font-editorial text-base font-semibold text-stone-900 dark:text-stone-100">{item.title}</span>
-                      <span className="px-3 py-1.5 text-xs font-bold bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 rounded-lg flex items-center gap-1.5">
+                      <span className="px-3 py-1.5 text-xs font-bold bg-stone-900 dark:bg-orange-400 text-white dark:text-stone-950 rounded-lg flex items-center gap-1.5">
                         <Download className="w-3.5 h-3.5" />
                         Download PDF
                       </span>

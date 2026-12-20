@@ -57,7 +57,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative w-full max-w-md bg-[#FAF8F5] dark:bg-stone-900 h-full shadow-2xl flex flex-col justify-between border-l border-stone-200 dark:border-stone-800 z-10 transition-colors"
+            className="relative w-full max-w-md bg-paper dark:bg-stone-900 h-full shadow-2xl flex flex-col justify-between border-l border-stone-200 dark:border-stone-800 z-10 transition-colors"
           >
         {/* Header */}
         <div className="p-6 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
@@ -83,14 +83,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Multi-book tier upsell */}
           {!hasAllBooks && items.length > 0 && (
-            <div className="p-4 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800/60 text-xs text-amber-950 dark:text-amber-200 space-y-2">
-              <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
-                <Zap className="w-4 h-4 fill-amber-500 text-amber-600 dark:fill-amber-400 dark:text-amber-300" />
+            <div className="p-4 bg-orange-50 dark:bg-orange-950/40 rounded-xl border border-orange-200 dark:border-orange-800/60 text-xs text-orange-950 dark:text-orange-200 space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-orange-900 dark:text-orange-300">
+                <Zap className="w-4 h-4 fill-orange-500 text-orange-600 dark:fill-orange-400 dark:text-orange-300" />
                 <span>
                   {multiBookOffer ? 'Multi-book price applied!' : 'Add more, pay less'}
                 </span>
               </div>
-              <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+              <p className="text-[11px] text-orange-800 dark:text-orange-300 leading-relaxed">
                 {nextTier ? (
                   <>
                     Add <strong>{nextTier.count - items.length}</strong>{' '}
@@ -109,7 +109,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     className={`px-1.5 py-0.5 rounded border ${
                       items.length >= tier.count
                         ? 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                        : 'bg-white/70 dark:bg-stone-900/60 border-amber-200 dark:border-amber-800'
+                        : 'bg-white/70 dark:bg-stone-900/60 border-orange-200 dark:border-orange-800'
                     }`}
                   >
                     {tier.label} → {formatPrice(tier.price, 'INR')}
@@ -118,7 +118,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <button
                 onClick={onUpgradeToBundle}
-                className="w-full py-2 px-3 text-xs font-bold bg-amber-300 hover:bg-amber-400 text-stone-900 rounded-lg transition-colors cursor-pointer"
+                className="w-full py-2 px-3 text-xs font-bold bg-orange-300 hover:bg-orange-400 text-stone-900 rounded-lg transition-colors cursor-pointer"
               >
                 Get all {CATALOG.length} books for {formatPrice(BUNDLE_DEAL.price, 'INR')}
               </button>
@@ -135,7 +135,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </p>
               <button
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-semibold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-orange-400 dark:hover:bg-orange-300 rounded-lg transition-colors cursor-pointer"
               >
                 Explore Playbooks
               </button>
@@ -243,7 +243,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               <div className="flex justify-between text-base font-bold text-stone-900 dark:text-stone-100 pt-2 border-t border-stone-100 dark:border-stone-800">
                 <span>Total Payable</span>
-                <span className="tabular-nums font-mono text-lg text-emerald-800 dark:text-amber-400">
+                <span className="tabular-nums font-mono text-lg text-emerald-800 dark:text-orange-400">
                   {formatPrice(finalTotal, 'INR')}
                 </span>
               </div>
@@ -258,7 +258,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {/* Checkout CTA */}
             <button
               onClick={() => onCheckout(discountAmount, '')}
-              className="w-full py-3.5 px-4 text-xs font-bold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+              className="w-full py-3.5 px-4 text-xs font-bold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-orange-400 dark:hover:bg-orange-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
               <span>Continue to payment (UPI / card)</span>
               <ArrowRight className="w-4 h-4" />

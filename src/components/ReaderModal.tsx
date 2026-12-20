@@ -52,9 +52,9 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   const currentChapter = chapters[activeChapterIndex] || chapters[0];
 
   const themeClasses = {
-    paper: 'bg-[#FAF8F5] text-stone-900 border-stone-200',
+    paper: 'bg-paper text-stone-900 border-stone-200',
     sepia: 'bg-[#F4ECD8] text-[#3A2F25] border-[#E2D5BA]',
-    dark: 'bg-[#18181B] text-[#E4E4E7] border-stone-800',
+    dark: 'bg-night-raised text-[#E4E4E7] border-stone-800',
   }[settings.theme];
 
   const themeControlBg = {
@@ -77,7 +77,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
         className={`h-16 px-4 sm:px-8 border-b flex items-center justify-between gap-4 transition-colors ${themeClasses}`}
       >
         <div className="flex items-center gap-3 truncate">
-          <span className="text-xs uppercase tracking-wider text-amber-700 font-bold hidden sm:inline">
+          <span className="text-xs uppercase tracking-wider text-orange-700 font-bold hidden sm:inline">
             PlacementOS Free Sample
           </span>
           <span className="text-stone-400 hidden sm:inline" aria-hidden="true">·</span>

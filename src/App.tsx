@@ -20,7 +20,7 @@ import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { FlyToBag, FlyingBook } from './components/FlyToBag';
 import { quote } from './data/catalog';
-import { Check, ShoppingBag, Zap } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 export default function App() {
   // Cart and wishlist live only in this browser (localStorage). They used to be
@@ -54,7 +54,6 @@ export default function App() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutDiscount, setCheckoutDiscount] = useState(0);
   const [checkoutPromoCode, setCheckoutPromoCode] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [notification, setNotification] = useState<string | null>(null);
 
   // "Fly to bag" animation state: last pointer position + books in flight
@@ -200,7 +199,7 @@ export default function App() {
   const featuredBook = BOOKS[0];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#0c0c0e] text-stone-900 dark:text-stone-100 selection:bg-stone-900 selection:text-amber-50 dark:selection:bg-amber-400 dark:selection:text-stone-950 transition-colors duration-300">
+    <div className="min-h-screen bg-paper dark:bg-night text-ink dark:text-stone-100 selection:bg-clay selection:text-white transition-colors duration-300">
       {/* Toast Notification */}
       <AnimatePresence>
         {notification && (
@@ -209,15 +208,15 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: 'spring', damping: 24, stiffness: 320 }}
-            className="fixed bottom-6 right-6 z-50 bg-stone-900 dark:bg-stone-800 text-white text-xs px-4 py-3 rounded-xl shadow-2xl border border-stone-800 dark:border-stone-700 flex items-center gap-2"
+            className="fixed bottom-6 right-6 left-6 sm:left-auto z-50 bg-ink dark:bg-night-raised text-stone-100 text-[13px] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 max-w-md"
           >
-            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Check className="w-4 h-4 text-orange-300 shrink-0" />
             <span>{notification}</span>
             <button
               onClick={() => setIsCartOpen(true)}
-              className="ml-2 underline text-amber-300 hover:text-white cursor-pointer font-semibold"
+              className="ml-auto pl-2 underline underline-offset-4 text-stone-300 hover:text-white cursor-pointer font-semibold whitespace-nowrap"
             >
-              View Cart
+              View bag
             </button>
           </motion.div>
         )}
@@ -231,10 +230,6 @@ export default function App() {
         wishlistCount={wishlistIds.length}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenSampleReader={() => setReaderBook(featuredBook)}
-        onOpenSearch={() => {
-          const catElem = document.getElementById('catalog');
-          catElem?.scrollIntoView({ behavior: 'smooth' });
-        }}
         onAddBundleToCart={handleAddBundleToCart}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
@@ -254,13 +249,7 @@ export default function App() {
       {/* Main Content */}
       <main>
         {/* Hero Section */}
-        <Hero
-          featuredBook={featuredBook}
-          onSelectBook={setSelectedBook}
-          onOpenSampleReader={setReaderBook}
-          onAddToCart={handleAddToCart}
-          onAddBundleToCart={handleAddBundleToCart}
-        />
+        <Hero books={BOOKS} onSelectBook={setSelectedBook} onOpenSampleReader={setReaderBook} />
 
         {/* Catalog Section */}
         <Catalog
@@ -271,12 +260,10 @@ export default function App() {
           onAddBundleToCart={handleAddBundleToCart}
           wishlistIds={wishlistIds}
           onToggleWishlist={handleToggleWishlist}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
         />
 
         {/* Student Problems & Solutions Guidance */}
-        <StudentGuidanceSection onAddBundleToCart={handleAddBundleToCart} />
+        <StudentGuidanceSection books={BOOKS} onSelectBook={setSelectedBook} />
 
         {/* Student FAQ & Compatibility */}
         <FaqSection />
