@@ -107,7 +107,7 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
 
           {noneAvailable && (
             <p className="mt-5 text-[13px] text-ink-soft dark:text-stone-500">
-              The books are being written now. The free sample chapters are open to read.
+              Sales open soon. You can read a free sample chapter of every book now.
             </p>
           )}
         </div>
