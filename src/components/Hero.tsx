@@ -40,9 +40,8 @@ export const Hero: React.FC<HeroProps> = ({
               transition={{ duration: 0.55, delay: 0.25 }}
               className="text-base sm:text-lg text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl mb-8 font-normal"
             >
-              Practical, zero-fluff digital playbooks created specifically for final-year college
-              students. Learn how to use AI to crack coding & HR rounds, beat aptitude tests,
-              dominate GDs, negotiate higher CTCs, and keep your sanity intact.
+              Practical e-books for final-year college students: solved aptitude questions, coding
+              patterns and interview answer structures, so you walk into each round prepared.
             </motion.p>
 
             {/* Action buttons */}

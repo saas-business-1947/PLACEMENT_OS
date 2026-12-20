@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Bot, Users, Compass, ShieldAlert, Sparkles, ArrowRight, FileText, Code2 } from 'lucide-react';
+import { Users, ShieldAlert, Sparkles, ArrowRight, Code2 } from 'lucide-react';
 import { BOOKS, BUNDLE_DEAL } from '../data/books';
 import { formatPrice } from '../utils/format';
 
@@ -13,58 +13,31 @@ export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({
 }) => {
   const problems = [
     {
-      icon: Bot,
-      problem: 'AI Pressure & Tech Uncertainty',
-      tag: 'Problem #1',
-      description:
-        'Recruiters expect you to know GenAI, Docker, and modern stacks that your college never taught. You feel behind and fear automation.',
-      solution: 'AI for Placement Prep + 14-Day Tech Sprint Blueprint',
-      action: 'Learn to use AI as your personal mock interviewer instead of fearing it.',
-    },
-    {
       icon: ShieldAlert,
       problem: 'Round 1 Aptitude Elimination',
-      tag: 'Problem #2',
+      tag: 'Problem #1',
       description:
         'Many applicants are filtered out in the online aptitude round before anyone reads their resume, so speed and accuracy there matter.',
-      solution: 'Cracking Aptitude with AI',
-      action: 'Master the 25 recurring Quant patterns and tactical speed triage.',
-    },
-    {
-      icon: Users,
-      problem: 'GD Fish Markets & Interview Freezes',
-      tag: 'Problem #3',
-      description:
-        'Shouting candidates in group discussions drown out your voice, and nerves make you stutter when asked "Tell me about yourself".',
-      solution: 'The GD Champion Playbook + Selling Skills for Engineers',
-      action: 'Learn non-aggressive leadership phrases and project storytelling frameworks.',
-    },
-    {
-      icon: Compass,
-      problem: 'CTC Confusion & Lowball Offers',
-      tag: 'Problem #4',
-      description:
-        'Signing 3-year restrictive service bonds or accepting inflated CTCs without understanding actual in-hand monthly take-home cash.',
-      solution: 'Fresher Offer Negotiation + Business Acumen 101',
-      action: 'Decode base pay, evaluate multiple offers, and talk like a product owner.',
-    },
-    {
-      icon: FileText,
-      problem: 'Resume Rejections & Zero Callbacks',
-      tag: 'Problem #5',
-      description:
-        'Hundreds of applications sent with no replies, because the resume never parsed or the bullets describe duties instead of results.',
-      solution: 'Resume That Gets Interviews + LinkedIn & Personal Branding',
-      action: 'Rebuild the one-page resume and profile recruiters actually search for.',
+      solution: 'Mass-Recruiter Aptitude Pack',
+      action: 'Practise solved questions topic by topic, with a method and timing tip for each.',
     },
     {
       icon: Code2,
       problem: 'Coding Rounds & Technical Assessments',
-      tag: 'Problem #6',
+      tag: 'Problem #2',
       description:
-        'Solving hundreds of practice problems but freezing in the 90-minute company test when the timer and test cases are real.',
-      solution: 'DSA & Coding Round Survival Guide',
-      action: 'Trade random practice for the five patterns and a 30-day revision plan.',
+        'Solving practice problems at home but freezing in the timed company test when the hidden test cases are real.',
+      solution: 'Coding Round Pack',
+      action: 'Learn the common patterns once, with solutions in C, Java and Python.',
+    },
+    {
+      icon: Users,
+      problem: 'Interview Freezes',
+      tag: 'Problem #3',
+      description:
+        'Nerves make you ramble when asked "Tell me about yourself" or about your final-year project.',
+      solution: 'Interview Answers Pack',
+      action: 'Use simple answer structures and adapt the worked examples to your own story.',
     },
   ];
 

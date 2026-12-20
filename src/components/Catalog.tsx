@@ -100,7 +100,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Lifetime Download Access</span>
+                  <span>Download again from your library link</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -111,7 +111,7 @@ export const Catalog: React.FC<CatalogProps> = ({
 
             <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-center bg-stone-800/80 p-6 rounded-xl border border-stone-700">
               <div className="text-[11px] text-stone-400 uppercase tracking-wider mb-1">
-                Special Student Price
+                Bundle price
               </div>
               <div className="flex items-baseline gap-2 mb-1">
                 <span className="text-3xl sm:text-4xl font-bold font-mono text-white">
@@ -127,8 +127,6 @@ export const Catalog: React.FC<CatalogProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-stone-300 mb-4">
-                <span className="px-1.5 py-0.5 rounded bg-stone-700/70">Any 3 → ₹249</span>
-                <span className="px-1.5 py-0.5 rounded bg-stone-700/70">Any 5 → ₹399</span>
                 <span className="px-1.5 py-0.5 rounded bg-amber-300 text-stone-950 font-bold">All {BOOKS.length} → {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
               </div>
 
@@ -157,7 +155,7 @@ export const Catalog: React.FC<CatalogProps> = ({
           </div>
 
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-md">
-            Target your specific weak spot: whether it's clearing Round 1 aptitude, mastering AI interview tools, leading group discussions, or beating anxiety.
+            Pick the round you're worried about: the aptitude test, the coding round or the interview.
           </p>
         </div>
 
@@ -365,9 +363,11 @@ export const Catalog: React.FC<CatalogProps> = ({
                           <span className="text-xl font-bold tabular-nums font-mono text-stone-900 dark:text-stone-100">
                             {formatPrice(book.price, 'INR')}
                           </span>
-                          <span className="text-xs text-stone-400 dark:text-stone-500 line-through tabular-nums font-mono">
-                            {formatPrice(book.originalPrice, 'INR')}
-                          </span>
+                          {book.originalPrice > book.price && (
+                            <span className="text-xs text-stone-400 dark:text-stone-500 line-through tabular-nums font-mono">
+                              {formatPrice(book.originalPrice, 'INR')}
+                            </span>
+                          )}
                         </div>
                       </div>
 

@@ -6,10 +6,10 @@ import { formatPrice } from '../utils/format';
 
 export const PLACEMENT_HOOKS = [
   "Crack your dream campus offer while your batchmates are still doomscrolling LinkedIn.",
-  "Graduate with an offer letter in hand, not a bond you'll regret in six months.",
+  "Walk into the aptitude round knowing the patterns.",
   "Prepare in focused 90-minute sessions instead of last-minute cramming.",
-  "Stop fearing AI taking your job—start using AI to take the offer.",
-  "Conquer placement season without the AI panic, aptitude cuts, and burnout.",
+  "Practise coding patterns before the timer starts.",
+  "Answer \"Tell me about yourself\" without rambling.",
 ];
 
 interface TypingHooksProps {

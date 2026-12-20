@@ -12,12 +12,12 @@ const FAQS: FaqItem[] = [
   {
     question: 'Are these ebooks useful for Tier-2, Tier-3 and state university campus drives?',
     answer:
-      'Yes, 100%. In fact, these guides were written with non-IIT/NIT students explicitly in mind. While Tier-1 colleges have dedicated corporate networks, students from Tier-2/3 campuses must clear ruthless mass-aptitude screening cuts and off-campus ATS filters. These playbooks level the playing field by teaching you the exact frameworks top hiring managers grade on.',
+      'Yes. The books focus on the online aptitude tests, coding rounds and interviews used in mass fresher hiring, which students from every kind of college face. Read the free sample chapter first to see if the style suits you.',
   },
   {
     question: 'How do I pay in Indian currency (INR / ₹) with Google Pay or PhonePe?',
     answer:
-      'We support all standard Indian digital payment methods including UPI (Google Pay, PhonePe, Paytm, CRED, BHIM), Netbanking, and RuPay/Visa/Mastercard Debit and Credit cards. There are zero additional convenience charges.',
+      'We support all standard Indian digital payment methods including UPI (Google Pay, PhonePe, Paytm, CRED, BHIM), Netbanking, and RuPay/Visa/Mastercard debit and credit cards, through Razorpay. The price you see is the price you pay.',
   },
   {
     question: 'What file formats will I receive, and can I read them on my phone?',
@@ -30,9 +30,9 @@ const FAQS: FaqItem[] = [
       'As soon as Razorpay confirms your payment, your download links appear on screen. We also email you a receipt and a link to your library, so you can download again later.',
   },
   {
-    question: 'What is the student satisfaction & money-back policy?',
+    question: 'What is the refund policy?',
     answer:
-      'We have a 7-day unconditional student refund guarantee. If you read the playbooks and feel they did not offer practical, actionable value for your placement preparations, simply email our student support desk and we will refund your payment in full—no questions asked.',
+      'If a book is not what you expected, email us within 7 days of buying with your order ID and we will refund the full amount. See the refund policy page for details.',
   },
   {
     question: 'How does the bundle work?',
@@ -66,21 +66,21 @@ export const FaqSection: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="p-3.5 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-200/50 dark:border-stone-800">
-              <div className="font-bold text-stone-900 dark:text-stone-100 mb-1">Mobile & WhatsApp Friendly</div>
+              <div className="font-bold text-stone-900 dark:text-stone-100 mb-1">Mobile friendly</div>
               <p className="text-stone-600 dark:text-stone-400 leading-relaxed text-[11px]">
-                High-contrast readable PDFs with summary checklists you can read on your phone during college transit.
+                Readable PDFs you can open on your phone during college transit.
               </p>
             </div>
             <div className="p-3.5 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-200/50 dark:border-stone-800">
               <div className="font-bold text-stone-900 dark:text-stone-100 mb-1">Laptop & Dual Monitor Study</div>
               <p className="text-stone-600 dark:text-stone-400 leading-relaxed text-[11px]">
-                Interactive Notion prompt templates and Excel CTC calculators that run seamlessly on Windows, Mac & Linux.
+                PDFs open on Windows, Mac and Linux with any PDF reader.
               </p>
             </div>
             <div className="p-3.5 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-200/50 dark:border-stone-800">
-              <div className="font-bold text-stone-900 dark:text-stone-100 mb-1">100% DRM-Free Ownership</div>
+              <div className="font-bold text-stone-900 dark:text-stone-100 mb-1">No lock on the file</div>
               <p className="text-stone-600 dark:text-stone-400 leading-relaxed text-[11px]">
-                No expiring accounts or proprietary reader locks. Download and keep your books forever.
+                No app or account needed to read. Download the PDF and keep it.
               </p>
             </div>
           </div>
