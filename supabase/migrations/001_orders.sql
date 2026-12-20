@@ -23,6 +23,7 @@ create index if not exists orders_email_idx on public.orders (email);
 alter table public.orders enable row level security;
 -- Belt and braces: the public (anon) and signed-in roles get no access at all.
 revoke all on public.orders from anon, authenticated;
+grant select, insert, update on public.orders to service_role;
 
 -- The old cart_items and wishlist_ids tables were shared by every visitor.
 -- The site no longer uses them. Drop them once you've checked nothing else does:
