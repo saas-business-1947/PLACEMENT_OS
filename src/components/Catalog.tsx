@@ -153,7 +153,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                   }}
                 >
                   <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
-                    <Book3D book={book} width={188} depth={44} rotateY={88} rotateX={0} shadow={false} />
+                    <Book3D book={book} width={188} depth={44} rotateY={90} rotateX={0} shadow={false} />
                   </div>
                 </div>
               ))}

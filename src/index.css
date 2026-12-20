@@ -128,6 +128,25 @@ html {
   overflow: hidden;
 }
 
+/* Two thin foil rules near the head and foot of the spine. */
+.book3d-spine::before,
+.book3d-spine::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  background: rgba(232, 196, 140, 0.75);
+}
+
+.book3d-spine::before {
+  top: 7%;
+}
+
+.book3d-spine::after {
+  bottom: 7%;
+}
+
 .book3d-spine span {
   writing-mode: vertical-rl;
   transform: rotate(180deg);

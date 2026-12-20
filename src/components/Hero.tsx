@@ -56,7 +56,7 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
 
   return (
     <section id="top" className="relative overflow-hidden paper-grain border-b border-rule/70 dark:border-stone-800">
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 pt-14 pb-16 md:pt-20 md:pb-24 grid md:grid-cols-12 gap-12 md:gap-8 items-center">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 pt-14 pb-16 md:pt-20 md:pb-24 grid md:grid-cols-12 gap-4 md:gap-8 items-center">
         <div className="md:col-span-6 lg:col-span-6">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-clay dark:text-orange-300 mb-6">
             Placement season · PDF e-books
@@ -112,7 +112,7 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
         </div>
 
         {/* The shelf */}
-        <div ref={stageRef} className="md:col-span-6 relative h-[360px] sm:h-[420px] md:h-[460px] select-none">
+        <div ref={stageRef} className="md:col-span-6 relative h-[290px] sm:h-[400px] md:h-[460px] select-none">
           <div className="absolute inset-x-0 bottom-10 flex justify-center" style={{ perspective: '1600px' }}>
             <div
               ref={tiltRef}
