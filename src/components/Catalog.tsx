@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Book, BUNDLE_DEAL } from '../data/books';
+import { Book, BOOKS, BUNDLE_DEAL } from '../data/books';
 import { formatPrice } from '../utils/format';
 import { BookOpen, Bookmark, ShoppingBag, Search, Zap, Check, HelpCircle } from 'lucide-react';
 
@@ -16,12 +16,7 @@ interface CatalogProps {
   setSearchQuery: (q: string) => void;
 }
 
-type CategoryFilter =
-  | 'All'
-  | 'AI & Tech Prep'
-  | 'Aptitude & Rounds'
-  | 'Communication & GD'
-  | 'Career & Business';
+type CategoryFilter = 'All' | Book['category'];
 
 type SortOption = 'curated' | 'price-asc' | 'price-desc' | 'pages-desc';
 
@@ -41,10 +36,9 @@ export const Catalog: React.FC<CatalogProps> = ({
 
   const categories: CategoryFilter[] = [
     'All',
-    'AI & Tech Prep',
     'Aptitude & Rounds',
-    'Communication & GD',
-    'Career & Business',
+    'Coding Round',
+    'Interviews',
   ];
 
   const filteredBooks = useMemo(() => {
@@ -64,7 +58,7 @@ export const Catalog: React.FC<CatalogProps> = ({
       .sort((a, b) => {
         if (sortBy === 'price-asc') return a.price - b.price;
         if (sortBy === 'price-desc') return b.price - a.price;
-        if (sortBy === 'pages-desc') return b.pages - a.pages;
+        if (sortBy === 'pages-desc') return (b.pages ?? 0) - (a.pages ?? 0);
         return 0; // curated order
       });
   }, [books, activeCategory, searchQuery, sortBy]);
@@ -87,7 +81,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                   All-In-One Campus Bundle
                 </span>
                 <span className="text-xs text-stone-300 font-mono">
-                  10 E-Books · {formatPrice(BUNDLE_DEAL.price, 'INR')} Total
+                  {BOOKS.length} e-books · {formatPrice(BUNDLE_DEAL.price, 'INR')} total
                 </span>
               </div>
 
@@ -96,14 +90,13 @@ export const Catalog: React.FC<CatalogProps> = ({
               </h2>
 
               <p className="text-xs sm:text-sm text-stone-300 mb-6 max-w-2xl leading-relaxed">
-                {BUNDLE_DEAL.description} Includes all 10 digital editions, 50+ AI interview prompts,
-                speed math cheat sheets, GD transition phrase guides, and fresher salary negotiation templates.
+                {BUNDLE_DEAL.description}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-stone-300 mb-6">
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>All 10 Full E-Books</span>
+                  <span>All {BOOKS.length} e-books as PDF</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -136,7 +129,7 @@ export const Catalog: React.FC<CatalogProps> = ({
               <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-stone-300 mb-4">
                 <span className="px-1.5 py-0.5 rounded bg-stone-700/70">Any 3 → ₹249</span>
                 <span className="px-1.5 py-0.5 rounded bg-stone-700/70">Any 5 → ₹399</span>
-                <span className="px-1.5 py-0.5 rounded bg-amber-300 text-stone-950 font-bold">All 10 → {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
+                <span className="px-1.5 py-0.5 rounded bg-amber-300 text-stone-950 font-bold">All {BOOKS.length} → {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
               </div>
 
               <motion.button
@@ -146,7 +139,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                 className="w-full py-3 px-5 text-xs font-bold text-stone-900 bg-amber-300 hover:bg-amber-200 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <Zap className="w-4 h-4 fill-stone-900" />
-                <span>Get All 10 Books for {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
+                <span>Get all {BOOKS.length} books for {formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
               </motion.button>
             </div>
           </div>
@@ -156,7 +149,7 @@ export const Catalog: React.FC<CatalogProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <div className="text-xs uppercase tracking-wider text-stone-500 dark:text-amber-400 font-semibold mb-2">
-              Individual Playbooks · Instant PDF & EPUB
+              Individual books · PDF
             </div>
             <h2 className="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-stone-900 dark:text-stone-100">
               Pick the Specific Skill You Need to Crack
@@ -220,7 +213,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                 <option value="curated">Recommended Order</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
-                <option value="pages-desc">Page Count</option>
+                
               </select>
             </div>
           </div>
@@ -336,9 +329,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                         <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 font-medium mb-2">
                           <span className="text-stone-800 dark:text-stone-200 font-semibold">{book.category}</span>
                           <span aria-hidden="true">·</span>
-                          <span>{book.pages} pages</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{book.readTime}</span>
+                          <span>{book.available ? (book.pages ? `${book.pages} pages` : 'PDF') : 'Coming soon'}</span>
                         </div>
 
                         <h3
@@ -368,7 +359,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                     <div className="p-5 sm:p-6 pt-0 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-3 mt-4">
                       <div>
                         <div className="text-[10px] text-stone-400 dark:text-stone-500 uppercase tracking-wider font-semibold">
-                          Instant E-Book
+                          PDF e-book
                         </div>
                         <div className="flex items-baseline gap-2">
                           <span className="text-xl font-bold tabular-nums font-mono text-stone-900 dark:text-stone-100">
@@ -395,7 +386,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                           className="px-3.5 py-1.5 text-xs font-semibold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 rounded-lg transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
                         >
                           <ShoppingBag className="w-3 h-3" />
-                          <span>Add</span>
+                          <span>{book.available ? 'Add' : 'Soon'}</span>
                         </motion.button>
                       </div>
                     </div>

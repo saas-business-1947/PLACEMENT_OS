@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Terminal, Copy, Check, RotateCcw, Sparkles, Layers, ArrowRight } from 'lucide-react';
-import { BUNDLE_DEAL } from '../data/books';
+import { BOOKS, BUNDLE_DEAL } from '../data/books';
 import { formatPrice } from '../utils/format';
 
 export const PLACEMENT_HOOKS = [
   "Crack your dream campus offer while your batchmates are still doomscrolling LinkedIn.",
   "Graduate with an offer letter in hand, not a bond you'll regret in six months.",
-  "Out-prepare 95% of your branch in just 90 focused minutes a day.",
+  "Prepare in focused 90-minute sessions instead of last-minute cramming.",
   "Stop fearing AI taking your job—start using AI to take the offer.",
   "Conquer placement season without the AI panic, aptitude cuts, and burnout.",
 ];
@@ -118,7 +118,7 @@ export const TypingHooks: React.FC<TypingHooksProps> = ({ onAddBundleToCart }) =
             Final Year Survival Blueprint
           </span>
           <span aria-hidden="true">·</span>
-          <span>10 Tactical E-Books</span>
+          <span>{BOOKS.length} placement e-books</span>
         </div>
 
         {/* View Mode Toggle Button */}
@@ -248,7 +248,7 @@ export const TypingHooks: React.FC<TypingHooksProps> = ({ onAddBundleToCart }) =
           <div className="px-5 py-3 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-500 dark:text-stone-400 font-sans">
             <div className="flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>All 5 tactical challenges are solved inside our 10-book digital collection.</span>
+              <span>These challenges are covered in our placement e-books.</span>
             </div>
 
             {onAddBundleToCart && (
@@ -256,7 +256,7 @@ export const TypingHooks: React.FC<TypingHooksProps> = ({ onAddBundleToCart }) =
                 onClick={onAddBundleToCart}
                 className="font-semibold text-stone-900 dark:text-amber-300 hover:underline flex items-center gap-1 cursor-pointer"
               >
-                <span>Unlock All 10 Playbooks ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
+                <span>Get all {BOOKS.length} books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}

@@ -19,44 +19,33 @@ import { StudentGuidanceSection } from './components/StudentGuidanceSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { FlyToBag, FlyingBook } from './components/FlyToBag';
-import { getMultiBookOffer } from './utils/pricing';
+import { quote } from './data/catalog';
 import { Check, ShoppingBag, Zap } from 'lucide-react';
-import { supabase } from './utils/supabase';
 
 export default function App() {
-  // Initialize cart and wishlist from Supabase on mount
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    // Load cart from Supabase
-    supabase.from('cart_items').select('*').then(({ data: cartData, error }) => {
-      if (!error && cartData) {
-        setCartItems(cartData as CartItem[]);
-      }
-    });
-    // Load wishlist from Supabase
-    supabase.from('wishlist_ids').select('*').then(({ data: wishlistData, error }) => {
-      if (!error && wishlistData) {
-        setWishlistIds(wishlistData.map((item: { id: string }) => item.id));
-      }
-    });
-  }, []);
-
-  // Sync cart to Supabase on changes
-  useEffect(() => {
-    supabase.from('cart_items').upsert(cartItems).then(({ error }) => {
-      if (error) console.error('Error syncing cart to Supabase:', error);
-    });
-  }, [cartItems]);
-
-  // Sync wishlist to Supabase on changes
-  useEffect(() => {
-    const wishlistToSave = wishlistIds.map((id) => ({ id }));
-    supabase.from('wishlist_ids').upsert(wishlistToSave).then(({ error }) => {
-      if (error) console.error('Error syncing wishlist to Supabase:', error);
-    });
-  }, [wishlistIds]);
+  // Cart and wishlist live only in this browser (localStorage). They used to be
+  // written to shared Supabase tables with no user id, so every visitor saw
+  // and overwrote the same cart.
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('placement_cart') || '[]') as CartItem[];
+      // Keep only books that still exist, with fresh catalog data and quantity 1.
+      return saved
+        .map((item) => BOOKS.find((b) => b.id === item.book?.id))
+        .filter((b): b is Book => Boolean(b))
+        .map((book) => ({ book, quantity: 1, format: 'PDF' }));
+    } catch {
+      return [];
+    }
+  });
+  const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('placement_wishlist') || '[]') as string[];
+      return saved.filter((id) => BOOKS.some((b) => b.id === id));
+    } catch {
+      return [];
+    }
+  });
 
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [readerBook, setReaderBook] = useState<Book | null>(null);
@@ -134,18 +123,18 @@ export default function App() {
     }, 3000);
   };
 
-  const handleAddToCart = (book: Book, format: string = 'Digital Bundle (PDF + EPUB + Cheat Sheets)') => {
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.book.id === book.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.book.id === book.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...prev, { book, quantity: 1, format }];
-    });
+  const handleAddToCart = (book: Book, format: string = 'PDF') => {
+    if (!book.available) {
+      showNotification(`"${book.title}" is coming soon.`);
+      return;
+    }
+    if (cartItems.some((item) => item.book.id === book.id)) {
+      setIsCartOpen(true);
+      return;
+    }
+    setCartItems((prev) =>
+      prev.some((item) => item.book.id === book.id) ? prev : [...prev, { book, quantity: 1, format }]
+    );
 
     // Send the cover flying into the navbar bag icon.
     flyIdRef.current += 1;
@@ -159,33 +148,22 @@ export default function App() {
   };
 
   const handleAddBundleToCart = () => {
-    // All 10 books go in at their normal price; the 10-book tier in the cart
-    // brings the total down to the flat library price.
-    const bundleItems: CartItem[] = BOOKS.map((book) => ({
-      book,
-      quantity: 1,
-      format: 'Complete 10-Book Survival Kit Bundle (PDF + EPUB)',
-    }));
-
-    setCartItems(bundleItems);
+    const availableBooks = BOOKS.filter((book) => book.available);
+    if (availableBooks.length < BOOKS.length) {
+      showNotification('The bundle opens once all the books are ready.');
+      return;
+    }
+    // All books go in at their normal price; the bundle price is applied in the bag.
+    setCartItems(availableBooks.map((book) => ({ book, quantity: 1, format: 'PDF' })));
     setIsCartOpen(true);
-    showNotification(
-      `🎉 All 10 E-Books added — the full library price of ₹${BUNDLE_DEAL.price} is applied in the bag.`
-    );
+    showNotification(`All ${BOOKS.length} e-books added. The bundle price of ₹${BUNDLE_DEAL.price} is applied in the bag.`);
   };
 
+  // Each e-book is bought once, so quantity can only go down to zero (removal).
   const handleUpdateQuantity = (bookId: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => {
-          if (item.book.id === bookId) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[]
-    );
+    if (delta < 0) {
+      setCartItems((prev) => prev.filter((item) => item.book.id !== bookId));
+    }
   };
 
   const handleRemoveFromCart = (bookId: string) => {
@@ -216,11 +194,10 @@ export default function App() {
     setCartItems([]);
   };
 
-  const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
-  const cartSubtotal = cartItems.reduce((acc, item) => acc + item.book.price * item.quantity, 0);
-  const cartTotal = cartSubtotal - (getMultiBookOffer(cartItems)?.amount ?? 0);
+  const cartCount = cartItems.length;
+  const cartTotal = quote(cartItems.map((item) => item.book.id)).total;
   const wishlistBooks = BOOKS.filter((b) => wishlistIds.includes(b.id));
-  const featuredBook = BOOKS[0]; // AI for Placements
+  const featuredBook = BOOKS[0];
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#0c0c0e] text-stone-900 dark:text-stone-100 selection:bg-stone-900 selection:text-amber-50 dark:selection:bg-amber-400 dark:selection:text-stone-950 transition-colors duration-300">
@@ -285,7 +262,7 @@ export default function App() {
           onAddBundleToCart={handleAddBundleToCart}
         />
 
-        {/* Catalog Section with all 10 books */}
+        {/* Catalog Section */}
         <Catalog
           books={BOOKS}
           onSelectBook={setSelectedBook}

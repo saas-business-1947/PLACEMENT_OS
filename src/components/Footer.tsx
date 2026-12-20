@@ -1,18 +1,8 @@
-import React, { useState } from 'react';
-import { ArrowRight, Check, GraduationCap } from 'lucide-react';
+import React from 'react';
+import { BUSINESS } from '../config/business';
+import { BOOKS } from '../data/books';
 
 export const Footer: React.FC = () => {
-  const [email, setEmail] = useState('');
-  const [isSubscribed, setIsSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
-      setIsSubscribed(true);
-      setEmail('');
-    }
-  };
-
   return (
     <footer className="bg-stone-900 text-stone-300 pt-16 pb-12 border-t border-stone-800">
       <div className="max-w-7xl mx-auto px-6">
@@ -31,7 +21,7 @@ export const Footer: React.FC = () => {
               The digital survival companion for final year Indian college students navigating placement drives, AI disruption, aptitude eliminations, and career stress.
             </p>
             <div className="text-xs text-stone-500 pt-2">
-              All prices in Indian Rupees (INR ₹) · 100% DRM-Free Digital Delivery.
+              All prices in Indian Rupees (INR ₹) · Delivered as PDF downloads.
             </div>
           </div>
 
@@ -41,95 +31,52 @@ export const Footer: React.FC = () => {
               Placement Guides
             </div>
             <ul className="space-y-2 text-stone-400">
-              <li>
-                <a href="#catalog" className="hover:text-white transition-colors">AI for Placements</a>
-              </li>
-              <li>
-                <a href="#catalog" className="hover:text-white transition-colors">Aptitude with AI</a>
-              </li>
-              <li>
-                <a href="#catalog" className="hover:text-white transition-colors">GD Round Playbook</a>
-              </li>
-              <li>
-                <a href="#catalog" className="hover:text-white transition-colors">Salary Negotiation</a>
-              </li>
-              <li>
-                <a href="#catalog" className="hover:text-white transition-colors">Resume & LinkedIn</a>
-              </li>
+              {BOOKS.map((book) => (
+                <li key={book.id}>
+                  <a href="#catalog" className="hover:text-white transition-colors">{book.title}</a>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Student Support */}
           <div className="md:col-span-2 space-y-3 text-xs">
             <div className="text-stone-200 font-bold uppercase tracking-wider text-[11px]">
-              Assistance
+              Help & policies
             </div>
             <ul className="space-y-2 text-stone-400">
               <li>
-                <a href="#solutions" className="hover:text-white transition-colors">The 6 Student Problems</a>
+                <a href="/about" className="hover:text-white transition-colors">About us</a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-white transition-colors">Payment with UPI</a>
+                <a href="/contact" className="hover:text-white transition-colors">Contact</a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-white transition-colors">Refund Guarantee</a>
+                <a href="/refund" className="hover:text-white transition-colors">Refund policy</a>
               </li>
               <li>
-                <a href="#catalog" className="hover:text-white transition-colors">10-Book Bundle Deal</a>
+                <a href="/pricing" className="hover:text-white transition-colors">Pricing</a>
+              </li>
+              <li>
+                <a href="/terms" className="hover:text-white transition-colors">Terms</a>
+              </li>
+              <li>
+                <a href="/privacy" className="hover:text-white transition-colors">Privacy</a>
               </li>
             </ul>
           </div>
 
-          {/* Student Newsletter */}
-          <div className="md:col-span-3 space-y-3 text-xs">
-            <div className="text-stone-200 font-bold uppercase tracking-wider text-[11px]">
-              Campus Dispatch
-            </div>
-            <p className="text-stone-400 text-xs leading-relaxed">
-              Get weekly free AI interview prompt recipes, speed aptitude shortcuts, and GD cheat sheets sent to your inbox.
-            </p>
-
-            {isSubscribed ? (
-              <div className="p-3 bg-stone-800 text-emerald-400 rounded-lg flex items-center gap-2 text-xs">
-                <Check className="w-4 h-4" />
-                <span>You are subscribed to the Campus Dispatch!</span>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="space-y-2">
-                <div className="relative">
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@college.edu"
-                    className="w-full px-3 py-2 text-xs bg-stone-800/80 border border-stone-700 rounded-lg text-white placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-white"
-                  />
-                  <button
-                    type="submit"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                    title="Subscribe"
-                  >
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <div className="text-[10px] text-stone-500">
-                  Zero spam. Curated specifically for final year students.
-                </div>
-              </form>
-            )}
-          </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
           <div>
-            © {new Date().getFullYear()} PlacementOS. Built to help students conquer placements and career stress.
+            © {new Date().getFullYear()} PlacementOS. Run by {BUSINESS.ownerName}.
           </div>
           <div className="flex items-center gap-6">
-            <span>Instant Digital Delivery</span>
+            <span>PDF download after payment</span>
             <span>·</span>
-            <span>PDF + EPUB + Cheat Sheets</span>
+            <span>Secure payments by Razorpay</span>
           </div>
         </div>
       </div>

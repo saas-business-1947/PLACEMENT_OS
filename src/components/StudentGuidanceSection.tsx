@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Bot, Users, Compass, ShieldAlert, Sparkles, ArrowRight, FileText, Code2 } from 'lucide-react';
-import { BUNDLE_DEAL } from '../data/books';
+import { BOOKS, BUNDLE_DEAL } from '../data/books';
 import { formatPrice } from '../utils/format';
 
 interface StudentGuidanceSectionProps {
@@ -26,7 +26,7 @@ export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({
       problem: 'Round 1 Aptitude Elimination',
       tag: 'Problem #2',
       description:
-        'Over 85% of applicants are filtered out before anyone reads their GitHub or resume. 1 mark in speed math decides your entire shortlist.',
+        'Many applicants are filtered out in the online aptitude round before anyone reads their resume, so speed and accuracy there matter.',
       solution: 'Cracking Aptitude with AI',
       action: 'Master the 25 recurring Quant patterns and tactical speed triage.',
     },
@@ -153,7 +153,7 @@ export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({
               Ready to eliminate placement stress?
             </h3>
             <p className="text-xs text-stone-400 max-w-lg">
-              Download the complete 10-book survival kit for {formatPrice(BUNDLE_DEAL.price, 'INR')} or choose the individual playbook for your immediate upcoming drive.
+              Get all {BOOKS.length} books for {formatPrice(BUNDLE_DEAL.price, 'INR')}, or pick the one you need for your next drive.
             </p>
           </div>
 
@@ -163,7 +163,7 @@ export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({
             onClick={onAddBundleToCart}
             className="px-6 py-3.5 text-xs font-bold bg-amber-300 hover:bg-amber-200 text-stone-950 rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow-md flex items-center gap-2"
           >
-            <span>Get All 10 Books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
+            <span>Get all {BOOKS.length} books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
             <ArrowRight className="w-4 h-4" />
           </motion.button>
         </motion.div>

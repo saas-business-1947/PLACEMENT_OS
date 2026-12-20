@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Smartphone, Laptop, CheckCircle2 } from 'lucide-react';
-import { BUNDLE_DEAL } from '../data/books';
+import { BOOKS, BUNDLE_DEAL } from '../data/books';
 import { formatPrice } from '../utils/format';
 
 interface FaqItem {
@@ -22,12 +22,12 @@ const FAQS: FaqItem[] = [
   {
     question: 'What file formats will I receive, and can I read them on my phone?',
     answer:
-      'Immediately after completing checkout, you can download DRM-free high-resolution PDF and EPUB files. They are formatted specifically for easy reading on smartphones, laptops, tablets, and e-readers. You can also print the one-page cheat sheets to review in your college bus or hostel before test day.',
+      'Each book is a PDF that you can read on your phone, laptop or tablet, or print. There is no app to install and no lock on the file.',
   },
   {
     question: 'I have an aptitude test or interview tomorrow morning. How fast do I get access?',
     answer:
-      'Instant access. The download links appear immediately on your screen as soon as your checkout completes. A permanent backup receipt and download link are also emailed to you right away.',
+      'As soon as Razorpay confirms your payment, your download links appear on screen. We also email you a receipt and a link to your library, so you can download again later.',
   },
   {
     question: 'What is the student satisfaction & money-back policy?',
@@ -35,9 +35,9 @@ const FAQS: FaqItem[] = [
       'We have a 7-day unconditional student refund guarantee. If you read the playbooks and feel they did not offer practical, actionable value for your placement preparations, simply email our student support desk and we will refund your payment in full—no questions asked.',
   },
   {
-    question: 'How does the All-in-One 10-Book Bundle work?',
+    question: 'How does the bundle work?',
     answer:
-      `The bundle gives you instant access to all 10 E-Books (AI placement prep, aptitude with AI, 14-day tech learning sprint, GD rounds, selling skills, salary negotiation, business acumen, ATS resumes, LinkedIn branding and DSA coding rounds) for a flat ${formatPrice(BUNDLE_DEAL.price, 'INR')} instead of buying them separately for ${formatPrice(BUNDLE_DEAL.originalPrice, 'INR')}. You save ${BUNDLE_DEAL.savingsPercent}% and get lifetime access. Smaller tiers are available too: any 3 books for ₹249 or any 5 books for ₹399.`,
+      `The bundle gives you all ${BOOKS.length} e-books (aptitude, coding round and interview answers) for ${formatPrice(BUNDLE_DEAL.price, 'INR')} instead of ${formatPrice(BUNDLE_DEAL.originalPrice, 'INR')} bought separately. You keep the PDFs.`,
   },
 ];
 

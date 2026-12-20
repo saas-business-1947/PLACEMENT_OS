@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ShoppingBag, Bookmark, Search, GraduationCap, Sparkles, Sun, Moon } from 'lucide-react';
 import { Currency } from '../types';
 import { formatPrice } from '../utils/format';
-import { BUNDLE_DEAL } from '../data/books';
+import { BOOKS, BUNDLE_DEAL } from '../data/books';
 
 interface NavbarProps {
   cartCount: number;
@@ -39,8 +39,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="bg-stone-900 dark:bg-stone-950 text-stone-200 py-1.5 px-4 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 border-b border-stone-800/50">
         <span className="text-amber-300 font-semibold">Campus Placement Special:</span>
         <span>
-          Get all 10 E-Books for {formatPrice(BUNDLE_DEAL.price, 'INR')} (Save{' '}
-          {BUNDLE_DEAL.savingsPercent}%) with instant PDF downloads
+          Get all {BOOKS.length} e-books for {formatPrice(BUNDLE_DEAL.price, 'INR')} (save{' '}
+          {BUNDLE_DEAL.savingsPercent}%) as PDF downloads
         </span>
         <button
           onClick={onAddBundleToCart}
@@ -68,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             href="#catalog"
             className="hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0"
           >
-            All 10 E-Books
+            All {BOOKS.length} e-books
           </a>
           <button
             onClick={onAddBundleToCart}
