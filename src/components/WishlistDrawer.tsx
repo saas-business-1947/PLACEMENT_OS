@@ -41,7 +41,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative w-full max-w-md bg-[#FAF8F5] dark:bg-stone-900 h-full shadow-2xl flex flex-col justify-between border-l border-stone-200 dark:border-stone-800 z-10 transition-colors"
+            className="relative w-full max-w-md bg-paper dark:bg-stone-900 h-full shadow-2xl flex flex-col justify-between border-l border-stone-200 dark:border-stone-800 z-10 transition-colors"
           >
         <div className="p-6 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                       onClick={() => {
                         onAddToCart(book);
                       }}
-                      className="px-3 py-1 text-xs bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-stone-950 rounded flex items-center gap-1 cursor-pointer shadow-xs font-medium"
+                      className="px-3 py-1 text-xs bg-stone-900 hover:bg-stone-800 dark:bg-orange-400 dark:hover:bg-orange-300 text-white dark:text-stone-950 rounded flex items-center gap-1 cursor-pointer shadow-xs font-medium"
                     >
                       <ShoppingBag className="w-3 h-3" />
                       <span>Add to Bag</span>

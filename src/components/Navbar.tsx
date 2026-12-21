@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ShoppingBag, Bookmark, Search, GraduationCap, Sparkles, Sun, Moon } from 'lucide-react';
-import { Currency } from '../types';
+import { ShoppingBag, Bookmark, Sun, Moon } from 'lucide-react';
 import { formatPrice } from '../utils/format';
-import { BUNDLE_DEAL } from '../data/books';
+import { BOOKS, BUNDLE_DEAL } from '../data/books';
+import { accentOf } from './Book3D';
 
 interface NavbarProps {
   cartCount: number;
@@ -12,13 +12,25 @@ interface NavbarProps {
   wishlistCount: number;
   onOpenWishlist: () => void;
   onOpenSampleReader: () => void;
-  onOpenSearch: () => void;
   onAddBundleToCart: () => void;
   isDark: boolean;
   onToggleTheme: () => void;
   /** Increments each time a book lands in the bag, to replay the bag animation. */
   bagPulse?: number;
 }
+
+/** Three spines standing side by side: the store's mark. */
+export const SpineMark: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <span className={`inline-flex items-end gap-[3px] ${className}`} aria-hidden="true">
+    {BOOKS.filter((b) => BUNDLE_DEAL.includedBookIds.includes(b.id)).map((book, i) => (
+      <span
+        key={book.id}
+        className="block w-[7px] rounded-[1.5px]"
+        style={{ backgroundColor: accentOf(book.id), height: [22, 26, 20][i % 3] }}
+      />
+    ))}
+  </span>
+);
 
 export const Navbar: React.FC<NavbarProps> = ({
   cartCount,
@@ -27,165 +39,80 @@ export const Navbar: React.FC<NavbarProps> = ({
   wishlistCount,
   onOpenWishlist,
   onOpenSampleReader,
-  onOpenSearch,
   onAddBundleToCart,
   isDark,
   onToggleTheme,
   bagPulse = 0,
 }) => {
+  const link =
+    'text-ink-soft hover:text-ink dark:text-stone-400 dark:hover:text-stone-100 transition-colors whitespace-nowrap cursor-pointer';
+
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#121214]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-colors">
-      {/* Slim Top Notice Banner */}
-      <div className="bg-stone-900 dark:bg-stone-950 text-stone-200 py-1.5 px-4 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 border-b border-stone-800/50">
-        <span className="text-amber-300 font-semibold">Campus Placement Special:</span>
-        <span>
-          Get all 10 E-Books for {formatPrice(BUNDLE_DEAL.price, 'INR')} (Save{' '}
-          {BUNDLE_DEAL.savingsPercent}%) with instant PDF downloads
-        </span>
-        <button
-          onClick={onAddBundleToCart}
-          className="ml-2 underline text-amber-200 hover:text-white cursor-pointer font-semibold"
-        >
-          Grab Bundle →
+    <header className="sticky top-0 z-40 bg-paper/90 dark:bg-night/90 backdrop-blur-md border-b border-rule/70 dark:border-stone-800 transition-colors">
+      <div className="bg-ink text-stone-300 text-[12px] py-2 px-4 text-center dark:bg-black">
+        All {BUNDLE_DEAL.includedBookIds.length} placement e-books for{' '}
+        <span className="text-white font-semibold">{formatPrice(BUNDLE_DEAL.price, 'INR')}</span>
+        <span className="text-stone-500"> · PDF · pay by UPI through Razorpay · </span>
+        <button onClick={onAddBundleToCart} className="underline underline-offset-4 decoration-clay hover:text-white cursor-pointer">
+          See the bundle
         </button>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between gap-8">
-        {/* Zone 1: Brand Wordmark (Single text element) */}
-        <a
-          href="#top"
-          className="flex items-center gap-2 font-editorial text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-100 hover:text-stone-700 dark:hover:text-stone-300 transition-colors whitespace-nowrap shrink-0"
-        >
-          <span className="w-8 h-8 rounded-lg bg-stone-900 dark:bg-amber-400 text-amber-100 dark:text-stone-950 flex items-center justify-center text-sm font-sans font-bold transition-colors">
-            P
-          </span>
-          <span>PlacementOS</span>
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-6">
+        <a href="#top" className="flex items-end gap-2.5 shrink-0 text-ink dark:text-stone-100">
+          <SpineMark />
+          <span className="font-editorial text-[22px] leading-none font-semibold tracking-tight">PlacementOS</span>
         </a>
 
-        {/* Zone 2: 4-5 concise single-line text links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-stone-600 dark:text-stone-400">
-          <a
-            href="#catalog"
-            className="hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0"
-          >
-            All 10 E-Books
-          </a>
-          <button
-            onClick={onAddBundleToCart}
-            className="text-stone-900 dark:text-amber-300 font-semibold hover:text-stone-700 dark:hover:text-amber-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
-          >
-            <span>All-Access Bundle</span>
-            <span className="text-[10px] bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 rounded font-mono">
-              {formatPrice(BUNDLE_DEAL.price, 'INR')}
-            </span>
-          </button>
-          <button
-            onClick={onOpenSampleReader}
-            className="hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Sample Chapter
-          </button>
-          <a
-            href="#solutions"
-            className="hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0"
-          >
-            Why PlacementOS?
-          </a>
-          <a
-            href="#faq"
-            className="hover:text-stone-900 dark:hover:text-stone-100 transition-colors whitespace-nowrap shrink-0"
-          >
-            Student FAQ
-          </a>
+        <nav className="hidden md:flex items-center gap-8 text-[14px] font-medium">
+          <a href="#catalog" className={link}>The books</a>
+          <a href="#bundle" className={link}>Bundle</a>
+          <a href="#career" className={link}>Career skills</a>
+          <button onClick={onOpenSampleReader} className={link}>Free chapter</button>
+          <a href="#faq" className={link}>Questions</a>
         </nav>
 
-        {/* Zone 3: 1 Primary Action Unit */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          {/* Quick search affordance */}
-          <button
-            onClick={onOpenSearch}
-            aria-label="Search topics"
-            className="p-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-lg transition-colors cursor-pointer"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
-          {/* Theme Toggle Button */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={onToggleTheme}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to High-Contrast Night Study Mode'}
-            title={isDark ? 'Switch to Light Mode' : 'Night Study Mode (High-Contrast)'}
-            className="p-2 text-stone-600 dark:text-amber-400 hover:text-stone-900 dark:hover:text-amber-300 hover:bg-stone-100 dark:hover:bg-stone-800/90 rounded-lg transition-all cursor-pointer border border-transparent dark:border-stone-800"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="p-2 rounded-full text-ink-soft hover:text-ink hover:bg-paper-deep dark:text-stone-400 dark:hover:text-stone-100 dark:hover:bg-night-raised transition-colors cursor-pointer"
           >
-            {isDark ? (
-              <Sun className="w-4 h-4 transition-transform hover:rotate-45" />
-            ) : (
-              <Moon className="w-4 h-4 transition-transform hover:-rotate-12" />
-            )}
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {/* Currency indicator */}
-          <div className="hidden sm:flex items-center px-2 py-1 bg-stone-100 dark:bg-stone-800 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700/60">
-            <span>INR (₹)</span>
-          </div>
-
-          {/* Wishlist toggle */}
           {wishlistCount > 0 && (
             <button
               onClick={onOpenWishlist}
-              className="relative p-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-lg transition-colors cursor-pointer"
-              title="Saved Ebooks"
+              aria-label={`Saved books: ${wishlistCount}`}
+              className="relative p-2 rounded-full text-ink hover:bg-paper-deep dark:text-stone-200 dark:hover:bg-night-raised transition-colors cursor-pointer"
             >
-              <Bookmark className="w-4 h-4 fill-stone-900 dark:fill-amber-400 text-stone-900 dark:text-amber-400" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-stone-800 dark:bg-amber-400 text-[10px] font-semibold text-white dark:text-stone-950 flex items-center justify-center tabular-nums">
+              <Bookmark className="w-4 h-4 fill-current" />
+              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-clay text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
                 {wishlistCount}
               </span>
             </button>
           )}
 
-          {/* Primary Cart CTA */}
           <button
             onClick={onOpenCart}
-            className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-medium text-white bg-stone-900 dark:bg-stone-100 dark:text-stone-900 hover:bg-stone-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-xs cursor-pointer"
+            className="flex items-center gap-2 pl-3.5 pr-3 py-2 rounded-full text-[13px] font-semibold text-paper bg-ink hover:bg-black dark:bg-stone-100 dark:text-night dark:hover:bg-white transition-colors cursor-pointer"
           >
-            {/* Bag icon: catches each book that flies in */}
             <motion.span
               key={bagPulse}
               id="bag-icon-target"
-              className="relative inline-flex items-center justify-center"
+              className="relative inline-flex"
               initial={false}
-              animate={
-                bagPulse > 0
-                  ? { scale: [1, 1.45, 0.85, 1.1, 1], rotate: [0, -10, 7, -3, 0] }
-                  : { scale: 1, rotate: 0 }
-              }
+              animate={bagPulse > 0 ? { scale: [1, 1.4, 0.88, 1.08, 1], rotate: [0, -10, 7, -3, 0] } : { scale: 1 }}
               transition={{ duration: 0.55, ease: 'easeInOut' }}
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              {bagPulse > 0 && (
-                <motion.span
-                  className="absolute inset-0 rounded-full bg-amber-400/50 dark:bg-amber-400/40"
-                  initial={{ scale: 0.4, opacity: 0.9 }}
-                  animate={{ scale: 2.4, opacity: 0 }}
-                  transition={{ duration: 0.6, ease: 'easeOut' }}
-                />
-              )}
+              <ShoppingBag className="w-4 h-4" />
             </motion.span>
             <span>Bag</span>
-            <motion.span
-              key={`count-${bagPulse}`}
-              initial={false}
-              animate={bagPulse > 0 ? { scale: [1, 1.3, 1] } : { scale: 1 }}
-              transition={{ duration: 0.45, ease: 'easeOut' }}
-              className="bg-stone-800 dark:bg-stone-200 text-amber-200 dark:text-stone-900 px-1.5 py-0.2 rounded text-[11px] tabular-nums font-mono font-bold"
-            >
+            <span className="min-w-5 h-5 px-1.5 rounded-full bg-paper/15 dark:bg-night/10 text-[11px] flex items-center justify-center tabular-nums">
               {cartCount}
-            </motion.span>
-            {cartTotal > 0 && (
-              <span className="hidden sm:inline font-mono border-l border-stone-700 dark:border-stone-300 pl-2">
-                {formatPrice(cartTotal, 'INR')}
-              </span>
-            )}
+            </span>
+            {cartTotal > 0 && <span className="hidden sm:inline tabular-nums">{formatPrice(cartTotal, 'INR')}</span>}
           </button>
         </div>
       </div>

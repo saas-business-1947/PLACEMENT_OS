@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CartItem } from '../types';
 import { BUNDLE_DEAL, MULTI_BOOK_TIERS } from '../data/books';
 import { formatPrice } from '../utils/format';
-import { getMultiBookOffer } from '../utils/pricing';
-import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, Zap } from 'lucide-react';
+import { quote } from '../data/catalog';
+import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -25,44 +25,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onCheckout,
   onUpgradeToBundle,
 }) => {
-  const [promoCode, setPromoCode] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
-  const [promoError, setPromoError] = useState('');
+  // Same pricing function the server uses, so the total here is what gets charged.
+  const priceQuote = quote(items.map((item) => item.book.id));
+  const rawSubtotal = priceQuote.subtotal;
+  const multiBookDiscount = priceQuote.discount;
+  const multiBookOffer = priceQuote.isBundle ? MULTI_BOOK_TIERS[0] : null;
+  const discountAmount = multiBookDiscount;
+  const finalTotal = priceQuote.total;
 
-  const rawSubtotal = items.reduce(
-    (sum, item) => sum + item.book.price * item.quantity,
-    0
-  );
+  const nextTier = MULTI_BOOK_TIERS.find((tier) => items.length < tier.count);
 
-  const multiBookOffer = getMultiBookOffer(items);
-  const multiBookDiscount = multiBookOffer?.amount ?? 0;
-
-  let promoDiscount = 0;
-  if (appliedPromo === 'STUDENT50') {
-    promoDiscount = Math.min(rawSubtotal, 50);
-  } else if (appliedPromo === 'CAMPUS10') {
-    promoDiscount = Math.round(rawSubtotal * 0.1);
-  }
-
-  const discountAmount = multiBookDiscount + promoDiscount;
-  const finalTotal = Math.max(0, rawSubtotal - discountAmount);
-
-  const nextTier = MULTI_BOOK_TIERS.slice()
-    .reverse()
-    .find((tier) => items.length < tier.count);
-
-  const handleApplyPromo = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = promoCode.trim().toUpperCase();
-    if (clean === 'STUDENT50' || clean === 'CAMPUS10') {
-      setAppliedPromo(clean);
-      setPromoError('');
-    } else {
-      setPromoError('Try "STUDENT50" for flat ₹50 off or "CAMPUS10"');
-    }
-  };
-
-  const hasAllBooks = items.length >= 10;
+  const hasAllBooks = BUNDLE_DEAL.includedBookIds.every((id) => items.some((item) => item.book.id === id));
 
   return (
     <AnimatePresence>
@@ -84,7 +57,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative w-full max-w-md bg-[#FAF8F5] dark:bg-stone-900 h-full shadow-2xl flex flex-col justify-between border-l border-stone-200 dark:border-stone-800 z-10 transition-colors"
+            className="relative w-full max-w-md bg-paper dark:bg-stone-900 h-full shadow-2xl flex flex-col justify-between border-l border-stone-200 dark:border-stone-800 z-10 transition-colors"
           >
         {/* Header */}
         <div className="p-6 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
@@ -110,24 +83,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Multi-book tier upsell */}
           {!hasAllBooks && items.length > 0 && (
-            <div className="p-4 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800/60 text-xs text-amber-950 dark:text-amber-200 space-y-2">
-              <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
-                <Zap className="w-4 h-4 fill-amber-500 text-amber-600 dark:fill-amber-400 dark:text-amber-300" />
+            <div className="p-4 bg-orange-50 dark:bg-orange-950/40 rounded-xl border border-orange-200 dark:border-orange-800/60 text-xs text-orange-950 dark:text-orange-200 space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-orange-900 dark:text-orange-300">
+                <Zap className="w-4 h-4 fill-orange-500 text-orange-600 dark:fill-orange-400 dark:text-orange-300" />
                 <span>
                   {multiBookOffer ? 'Multi-book price applied!' : 'Add more, pay less'}
                 </span>
               </div>
-              <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+              <p className="text-[11px] text-orange-800 dark:text-orange-300 leading-relaxed">
                 {nextTier ? (
                   <>
                     Add <strong>{nextTier.count - items.length}</strong>{' '}
                     {nextTier.count - items.length === 1 ? 'more book' : 'more books'} and the
                     cart drops to <strong>{formatPrice(nextTier.price, 'INR')}</strong> for{' '}
-                    {nextTier.count}. The full 10-book library is{' '}
-                    <strong>{formatPrice(BUNDLE_DEAL.price, 'INR')}</strong>.
+                    all {nextTier.count}.
                   </>
                 ) : (
-                  <>Get the complete 10-book library for just <strong>{formatPrice(BUNDLE_DEAL.price, 'INR')}</strong>.</>
+                  <>Get all {BUNDLE_DEAL.includedBookIds.length} placement books for <strong>{formatPrice(BUNDLE_DEAL.price, 'INR')}</strong>.</>
                 )}
               </p>
               <div className="flex flex-wrap gap-1.5 text-[10px] font-mono">
@@ -137,18 +109,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     className={`px-1.5 py-0.5 rounded border ${
                       items.length >= tier.count
                         ? 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                        : 'bg-white/70 dark:bg-stone-900/60 border-amber-200 dark:border-amber-800'
+                        : 'bg-white/70 dark:bg-stone-900/60 border-orange-200 dark:border-orange-800'
                     }`}
                   >
-                    {tier.count === 10 ? 'All 10' : `Any ${tier.count}`} → {formatPrice(tier.price, 'INR')}
+                    {tier.label} → {formatPrice(tier.price, 'INR')}
                   </span>
                 ))}
               </div>
               <button
                 onClick={onUpgradeToBundle}
-                className="w-full py-2 px-3 text-xs font-bold bg-amber-300 hover:bg-amber-400 text-stone-900 rounded-lg transition-colors cursor-pointer"
+                className="w-full py-2 px-3 text-xs font-bold bg-orange-300 hover:bg-orange-400 text-stone-900 rounded-lg transition-colors cursor-pointer"
               >
-                Upgrade to All 10 Books for {formatPrice(BUNDLE_DEAL.price, 'INR')}
+                Get all {BUNDLE_DEAL.includedBookIds.length} placement books for {formatPrice(BUNDLE_DEAL.price, 'INR')}
               </button>
             </div>
           )}
@@ -159,11 +131,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 Your cart is empty
               </p>
               <p className="text-xs text-stone-500 dark:text-stone-400 max-w-xs mx-auto mb-6">
-                Pick any of our 10 placement survival playbooks or grab the full library for {formatPrice(BUNDLE_DEAL.price, 'INR')}.
+                Pick a book, or get all {BUNDLE_DEAL.includedBookIds.length} placement books for {formatPrice(BUNDLE_DEAL.price, 'INR')}.
               </p>
               <button
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-semibold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-orange-400 dark:hover:bg-orange-300 rounded-lg transition-colors cursor-pointer"
               >
                 Explore Playbooks
               </button>
@@ -205,7 +177,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </p>
 
                     <div className="text-[10px] text-emerald-800 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200/50 dark:border-emerald-800/50 inline-block mb-2 font-medium">
-                      Instant DRM-Free PDF
+                      PDF download
                     </div>
                   </div>
 
@@ -245,47 +217,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Footer summary & checkout button */}
         {items.length > 0 && (
           <div className="p-6 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 space-y-4">
-            {/* Promo Code Input */}
-            <form onSubmit={handleApplyPromo} className="space-y-1">
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-400 dark:text-stone-500" />
-                  <input
-                    type="text"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    placeholder="Coupon (e.g. STUDENT50 or CAMPUS10)"
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-lg text-stone-800 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-stone-800 dark:focus:ring-amber-400"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="px-3 py-1.5 text-xs font-semibold bg-stone-100 dark:bg-stone-850 hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg transition-colors cursor-pointer border border-transparent dark:border-stone-700"
-                >
-                  Apply
-                </button>
-              </div>
-
-              {appliedPromo && (
-                <div className="text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center justify-between font-medium">
-                  <span>Coupon {appliedPromo} applied!</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAppliedPromo(null);
-                      setPromoCode('');
-                    }}
-                    className="underline text-stone-500 dark:text-stone-400 cursor-pointer"
-                  >
-                    Remove
-                  </button>
-                </div>
-              )}
-
-              {promoError && (
-                <div className="text-[11px] text-rose-600 dark:text-rose-400">{promoError}</div>
-              )}
-            </form>
 
             {/* Calculations */}
             <div className="space-y-1.5 text-xs text-stone-600 dark:text-stone-400 pt-2 border-t border-stone-100 dark:border-stone-800">
@@ -305,23 +236,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               )}
 
-              {promoDiscount > 0 && (
-                <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-semibold">
-                  <span>Student Discount</span>
-                  <span className="font-mono tabular-nums">
-                    -{formatPrice(promoDiscount, 'INR')}
-                  </span>
-                </div>
-              )}
-
               <div className="flex justify-between text-stone-400 dark:text-stone-500 text-[11px]">
-                <span>Delivery & GST</span>
-                <span>₹0 (Instant Digital Delivery)</span>
+                <span>Delivery</span>
+                <span>Free (PDF download)</span>
               </div>
 
               <div className="flex justify-between text-base font-bold text-stone-900 dark:text-stone-100 pt-2 border-t border-stone-100 dark:border-stone-800">
                 <span>Total Payable</span>
-                <span className="tabular-nums font-mono text-lg text-emerald-800 dark:text-amber-400">
+                <span className="tabular-nums font-mono text-lg text-emerald-800 dark:text-orange-400">
                   {formatPrice(finalTotal, 'INR')}
                 </span>
               </div>
@@ -330,15 +252,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {/* Trust badge */}
             <div className="flex items-center gap-2 p-2.5 bg-stone-50 dark:bg-stone-900 rounded-lg text-[11px] text-stone-600 dark:text-stone-400 border border-transparent dark:border-stone-800">
               <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-              <span>Instant direct PDF/EPUB download link provided immediately upon checkout.</span>
+              <span>Your PDF download link appears after payment, and we email it to you too.</span>
             </div>
 
             {/* Checkout CTA */}
             <button
-              onClick={() => onCheckout(discountAmount, appliedPromo || '')}
-              className="w-full py-3.5 px-4 text-xs font-bold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+              onClick={() => onCheckout(discountAmount, '')}
+              className="w-full py-3.5 px-4 text-xs font-bold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-orange-400 dark:hover:bg-orange-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
-              <span>Proceed to Instant Checkout (UPI / Card)</span>
+              <span>Continue to payment (UPI / card)</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

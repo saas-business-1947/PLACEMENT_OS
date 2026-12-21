@@ -1,3 +1,4 @@
+import { Book3D } from './Book3D';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Book } from '../data/books';
@@ -29,7 +30,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   isWishlisted,
   onToggleWishlist,
 }) => {
-  const [selectedFormat, setSelectedFormat] = useState('All Formats Included (PDF + EPUB + Notion Sheet)');
+  const [selectedFormat, setSelectedFormat] = useState('PDF');
   const [activeTab, setActiveTab] = useState<'synopsis' | 'toc' | 'reviews'>('synopsis');
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -59,7 +60,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 14 }}
             transition={{ type: 'spring', damping: 26, stiffness: 300 }}
-            className="relative w-full max-w-4xl bg-[#FAF8F5] dark:bg-stone-900 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden my-8 z-10 transition-colors"
+            className="relative w-full max-w-4xl bg-paper dark:bg-stone-900 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden my-8 z-10 transition-colors"
           >
         {/* Close Button */}
         <button
@@ -72,15 +73,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-12 max-h-[85vh] overflow-y-auto">
           {/* Left Column: Visual Cover & Key Specifications */}
-          <div className="md:col-span-5 bg-stone-100 dark:bg-stone-950 p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-stone-200 dark:border-stone-800">
+          <div className="md:col-span-5 bg-paper-deep dark:bg-night p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-stone-200 dark:border-stone-800">
             <div>
-              <div className="aspect-[3/4] rounded-xl overflow-hidden shadow-lg border border-stone-200 dark:border-stone-800 mb-6 bg-white dark:bg-stone-900">
-                <img
-                  src={book.coverImage}
-                  alt={book.title}
-                  className="w-full h-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
+              <div className="book3d-hover flex justify-center pt-4 pb-10 mb-2">
+                <Book3D book={book} width={190} rotateY={-24} />
               </div>
 
               {/* Quick specs strip */}
@@ -90,16 +86,16 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   <span className="font-semibold text-stone-800 dark:text-stone-200">Final Year & Freshers</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-stone-100 dark:border-stone-800">
-                  <span className="text-stone-400 dark:text-stone-500">Reading Time</span>
-                  <span className="font-medium text-stone-800 dark:text-stone-200">{book.readTime} ({book.pages} pages)</span>
+                  <span className="text-stone-400 dark:text-stone-500">Length</span>
+                  <span className="font-medium text-stone-800 dark:text-stone-200">{book.pages ? `${book.pages} pages` : 'Confirmed at launch'}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-stone-100 dark:border-stone-800">
                   <span className="text-stone-400 dark:text-stone-500">Edition Year</span>
-                  <span className="font-medium text-stone-800 dark:text-stone-200">{book.publicationYear} Campus Edition</span>
+                  <span className="font-medium text-stone-800 dark:text-stone-200">{book.publicationYear} edition</span>
                 </div>
                 <div className="flex justify-between py-1">
                   <span className="text-stone-400 dark:text-stone-500">DRM & Devices</span>
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">100% DRM-Free (Mobile & PC)</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">PDF, no lock (mobile and PC)</span>
                 </div>
               </div>
             </div>
@@ -111,7 +107,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               >
                 <Bookmark
                   className={`w-4 h-4 ${
-                    isWishlisted ? 'fill-stone-900 text-stone-900 dark:fill-amber-400 dark:text-amber-400' : ''
+                    isWishlisted ? 'fill-stone-900 text-stone-900 dark:fill-orange-400 dark:text-orange-400' : ''
                   }`}
                 />
                 <span>{isWishlisted ? 'Saved' : 'Save for Later'}</span>
@@ -128,7 +124,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           </div>
 
           {/* Right Column: Contiguous Purchase Module & Editorial Content */}
-          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-[#FAF8F5] dark:bg-stone-900">
+          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-paper dark:bg-stone-900">
             <div>
               <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 font-medium mb-2">
                 <span className="text-stone-900 dark:text-stone-200 font-semibold">{book.category}</span>
@@ -149,8 +145,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               </p>
 
               {/* Problem Solved Callout */}
-              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/70 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 mb-6">
-                <div className="font-bold text-amber-950 dark:text-amber-300 mb-0.5">Primary Student Challenge Addressed:</div>
+              <div className="p-3 bg-orange-50 dark:bg-orange-950/40 rounded-xl border border-orange-200/70 dark:border-orange-800/60 text-xs text-orange-900 dark:text-orange-200 mb-6">
+                <div className="font-bold text-orange-950 dark:text-orange-300 mb-0.5">Helps with:</div>
                 <div>{book.problemSolved}</div>
               </div>
 
@@ -159,30 +155,29 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <div className="flex items-baseline justify-between mb-4">
                   <div>
                     <div className="text-[11px] text-stone-400 dark:text-stone-500 uppercase tracking-wider font-semibold">
-                      Student Discounted Price
+                      Price
                     </div>
                     <div className="flex items-baseline gap-2">
                       <span className="text-3xl font-bold font-mono text-stone-900 dark:text-stone-100">
                         {formatPrice(book.price, 'INR')}
                       </span>
-                      <span className="text-sm text-stone-400 dark:text-stone-500 line-through font-mono">
-                        {formatPrice(book.originalPrice, 'INR')}
-                      </span>
-                      <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-                        Save {Math.round((1 - book.price / book.originalPrice) * 100)}%
-                      </span>
+                      {book.originalPrice > book.price && (
+                        <span className="text-sm text-stone-400 dark:text-stone-500 line-through font-mono">
+                          {formatPrice(book.originalPrice, 'INR')}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/50 px-2 py-1 rounded border border-transparent dark:border-emerald-800/50">
-                    Instant PDF Access
+                    PDF after payment
                   </span>
                 </div>
 
                 {/* Formats included */}
                 <div className="mb-4">
                   <div className="text-xs font-semibold text-stone-700 dark:text-stone-300 mb-2">
-                    Included in Your Download Bundle:
+                    Format:
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     {book.formats.map((fmt) => (
@@ -190,7 +185,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         key={fmt}
                         className="flex items-center gap-2 p-2 bg-stone-50 dark:bg-stone-900 rounded-lg text-stone-700 dark:text-stone-300 border border-stone-200/50 dark:border-stone-800"
                       >
-                        <Check className="w-3.5 h-3.5 text-stone-700 dark:text-amber-400" />
+                        <Check className="w-3.5 h-3.5 text-stone-700 dark:text-orange-400" />
                         <span className="truncate">{fmt}</span>
                       </div>
                     ))}
@@ -201,10 +196,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
                   <button
                     onClick={() => onAddToCart(book, selectedFormat)}
-                    className="flex-1 py-3 px-4 text-xs font-semibold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-amber-400 dark:hover:bg-amber-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                    className="flex-1 py-3 px-4 text-xs font-semibold text-white dark:text-stone-950 bg-stone-900 hover:bg-stone-800 dark:bg-orange-400 dark:hover:bg-orange-300 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Bag ({formatPrice(book.price, 'INR')})</span>
+                    <span>{book.available ? `Add to bag (${formatPrice(book.price, 'INR')})` : 'Coming soon'}</span>
                   </button>
 
                   <button
@@ -226,31 +221,31 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   onClick={() => setActiveTab('synopsis')}
                   className={`pb-2.5 transition-colors cursor-pointer ${
                     activeTab === 'synopsis'
-                      ? 'border-b-2 border-stone-900 dark:border-amber-400 text-stone-900 dark:text-amber-300 font-bold'
+                      ? 'border-b-2 border-stone-900 dark:border-orange-400 text-stone-900 dark:text-orange-300 font-bold'
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
-                  Overview & Frameworks
+                  Overview
                 </button>
                 <button
                   onClick={() => setActiveTab('toc')}
                   className={`pb-2.5 transition-colors cursor-pointer ${
                     activeTab === 'toc'
-                      ? 'border-b-2 border-stone-900 dark:border-amber-400 text-stone-900 dark:text-amber-300 font-bold'
+                      ? 'border-b-2 border-stone-900 dark:border-orange-400 text-stone-900 dark:text-orange-300 font-bold'
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
-                  Table of Contents ({book.toc.length})
+                  What's inside ({book.toc.length})
                 </button>
                 <button
                   onClick={() => setActiveTab('reviews')}
                   className={`pb-2.5 transition-colors cursor-pointer ${
                     activeTab === 'reviews'
-                      ? 'border-b-2 border-stone-900 dark:border-amber-400 text-stone-900 dark:text-amber-300 font-bold'
+                      ? 'border-b-2 border-stone-900 dark:border-orange-400 text-stone-900 dark:text-orange-300 font-bold'
                       : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
-                  Student Reviews
+                  Reviews ({book.reviews.length})
                 </button>
               </div>
 
@@ -280,7 +275,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         <span className="text-stone-400 dark:text-stone-500 mr-2 font-mono">{item.chapter}</span>
                         <span className="font-medium text-stone-800 dark:text-stone-200">{item.title}</span>
                       </div>
-                      <span className="font-mono text-stone-400 dark:text-stone-500 tabular-nums">p. {item.page}</span>
+                      {item.page !== undefined && (
+                        <span className="font-mono text-stone-400 dark:text-stone-500 tabular-nums">p. {item.page}</span>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -288,6 +285,11 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
               {activeTab === 'reviews' && (
                 <div className="space-y-4 text-xs">
+                  {book.reviews.length === 0 && (
+                    <p className="text-stone-500 dark:text-stone-400">
+                      No reviews yet. Reviews will appear here from real buyers.
+                    </p>
+                  )}
                   {book.reviews.map((rev, idx) => (
                     <blockquote
                       key={idx}
@@ -307,7 +309,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             </div>
 
             <div className="pt-6 mt-6 border-t border-stone-200 dark:border-stone-800 text-center text-[11px] text-stone-400 dark:text-stone-500">
-              PlacementOS Editions · Instant DRM-Free Download Access · Zero Lock-In
+              PlacementOS · PDF download after payment
             </div>
           </div>
         </div>

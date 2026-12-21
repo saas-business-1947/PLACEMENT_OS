@@ -12,7 +12,6 @@ import {
   Moon,
   Coffee,
   ShoppingBag,
-  Download,
   FileText,
   List,
 } from 'lucide-react';
@@ -53,9 +52,9 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   const currentChapter = chapters[activeChapterIndex] || chapters[0];
 
   const themeClasses = {
-    paper: 'bg-[#FAF8F5] text-stone-900 border-stone-200',
+    paper: 'bg-paper text-stone-900 border-stone-200',
     sepia: 'bg-[#F4ECD8] text-[#3A2F25] border-[#E2D5BA]',
-    dark: 'bg-[#18181B] text-[#E4E4E7] border-stone-800',
+    dark: 'bg-night-raised text-[#E4E4E7] border-stone-800',
   }[settings.theme];
 
   const themeControlBg = {
@@ -71,53 +70,6 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
     xl: 'text-xl sm:text-2xl leading-relaxed sm:leading-loose',
   }[settings.fontSize];
 
-  const handleDownloadFullBook = () => {
-    const textData = `=================================================================
-${book.title.toUpperCase()}
-${book.subtitle}
-Author: ${book.author}
-Edition: 2026 Campus Placement Edition · PlacementOS
-=================================================================
-
-PROBLEM ADDRESSED:
-${book.problemSolved}
-
-SYNOPSIS:
-${book.synopsis}
-
-=================================================================
-TABLE OF CONTENTS & FULL CHAPTERS
-=================================================================
-
-${chapters
-  .map(
-    (c) => `--- ${c.chapterNumber}: ${c.chapterTitle} ---
-
-${c.content}
-`
-  )
-  .join('\n\n=================================================================\n\n')}
-
-=================================================================
-PRINTABLE CAMPUS CHEAT SHEET
-=================================================================
-${fullEdition?.printableCheatSheet || 'Review the core chapters before test day.'}
-
-=================================================================
-End of Edition · PlacementOS Student Editions
-=================================================================`;
-
-    const blob = new Blob([textData], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${book.id}-complete-edition.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-stone-950/80 backdrop-blur-sm flex flex-col justify-between animate-in fade-in duration-200">
       {/* Top Reading Toolbar */}
@@ -125,8 +77,8 @@ End of Edition · PlacementOS Student Editions
         className={`h-16 px-4 sm:px-8 border-b flex items-center justify-between gap-4 transition-colors ${themeClasses}`}
       >
         <div className="flex items-center gap-3 truncate">
-          <span className="text-xs uppercase tracking-wider text-amber-700 font-bold hidden sm:inline">
-            PlacementOS Digital Reader
+          <span className="text-xs uppercase tracking-wider text-orange-700 font-bold hidden sm:inline">
+            PlacementOS Free Sample
           </span>
           <span className="text-stone-400 hidden sm:inline" aria-hidden="true">·</span>
           <span className="font-editorial text-lg font-bold truncate">
@@ -217,16 +169,6 @@ End of Edition · PlacementOS Student Editions
             </button>
           </div>
 
-          {/* Quick Download Full Book */}
-          <button
-            onClick={handleDownloadFullBook}
-            title="Download Complete Edition Text/PDF"
-            className={`p-2 rounded-lg transition-colors cursor-pointer ${themeControlBg} hover:opacity-80 flex items-center gap-1.5 text-xs font-semibold`}
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Download Full Guide</span>
-          </button>
-
           {/* Close Reader */}
           <button
             onClick={onClose}
@@ -287,7 +229,7 @@ End of Edition · PlacementOS Student Editions
                 <div
                   className={`${fontSizeClass} ${
                     settings.fontFamily === 'serif' ? 'font-editorial' : 'font-sans'
-                  } space-y-5 text-justify sm:text-left transition-all whitespace-pre-line leading-relaxed`}
+                  } space-y-5 text-justify sm:text-left transition-all whitespace-pre-wrap leading-relaxed`}
                 >
                   {currentChapter.content}
                 </div>
@@ -297,7 +239,7 @@ End of Edition · PlacementOS Student Editions
                   <span>
                     {activeChapterIndex < totalChapters - 1
                       ? `Next: ${chapters[activeChapterIndex + 1]?.chapterTitle}`
-                      : 'Final Chapter of this Playbook'}
+                      : 'End of the free sample. The full book is a PDF you can buy below.'}
                   </span>
 
                   {activeChapterIndex < totalChapters - 1 && (
@@ -320,19 +262,12 @@ End of Edition · PlacementOS Student Editions
                 <div className="flex items-center justify-between mb-4 pb-4 border-b border-current/10">
                   <div>
                     <span className="text-[10px] uppercase tracking-wider font-bold opacity-60">
-                      Emergency Quick Revision Sheet
+                      Quick revision
                     </span>
                     <h2 className="font-editorial text-2xl font-bold">
-                      {book.title} — One-Page Matrix
+                      {book.title}: key points
                     </h2>
                   </div>
-                  <button
-                    onClick={handleDownloadFullBook}
-                    className="px-3 py-1.5 text-xs font-bold bg-amber-300 text-stone-900 rounded-lg hover:bg-amber-400 transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download File</span>
-                  </button>
                 </div>
 
                 <div className="font-mono text-xs whitespace-pre-line leading-relaxed opacity-90 p-4 bg-stone-50 dark:bg-stone-800/50 rounded-xl border border-current/10">
@@ -405,7 +340,7 @@ End of Edition · PlacementOS Student Editions
             className="px-4 py-2 text-xs font-bold bg-stone-900 text-white dark:bg-white dark:text-stone-900 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2 shadow-xs cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Own DRM-Free Offline Edition ({formatPrice(book.price, 'INR')})</span>
+            <span>{book.available ? `Buy the full PDF (${formatPrice(book.price, 'INR')})` : 'Full book coming soon'}</span>
           </button>
         </div>
       </footer>

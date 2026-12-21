@@ -122,3 +122,29 @@ src/
 npm run build     # Build production files
 # Serve dist/ with any static server (vite preview, serve, etc.)
 ```
+
+## Selling setup (payments and PDF delivery)
+
+The store charges through Razorpay and delivers PDFs from a private Supabase bucket. Nothing is unlocked until the server has checked the payment.
+
+How a purchase works:
+
+1. The browser sends the chosen book ids to `/api/create-order`. The server works out the price from `src/data/catalog.ts` and creates a Razorpay order.
+2. Razorpay Checkout takes the payment (UPI, card, netbanking).
+3. `/api/verify-payment` checks Razorpay's signature, confirms with Razorpay that the payment is captured for the full amount, marks the order paid and returns download links that expire after one hour.
+4. A receipt email (Resend) carries a library link (`/library?order=...&token=...`) for downloading again later.
+5. `/api/razorpay-webhook` records payments even if the student closes the page before step 3.
+
+Setup steps:
+
+1. **Supabase:** run `supabase/migrations/001_orders.sql` in the SQL editor. It creates the `orders` table (row level security on, no public access) and the private `books` bucket.
+2. **PDFs:** upload each finished PDF to the `books` bucket with the file name in `pdfPath` in `src/data/catalog.ts`, then set that book's `available` to `true`.
+3. **Cloudflare Pages:** set the variables from `.env.example` as secrets. The `functions/` folder deploys automatically as Pages Functions.
+4. **Razorpay:** in Dashboard > Webhooks, add `https://<your-site>/api/razorpay-webhook` with a secret and the events `payment.authorized`, `payment.captured` and `refund.processed`. Test the whole flow with test keys before switching to live keys.
+5. **Business details:** fill in every `TODO` in `src/config/business.ts`. Razorpay checks the About, Contact, Pricing, Terms, Privacy and Refund pages before activating an account.
+
+## Security checks
+
+- `npm test` runs the payment and download tests (fake Razorpay, Supabase and email): forged signatures, wrong amounts, unpaid orders, guessed library links and refunds must all get no download link.
+- `npm run build` fails if a PDF or a secret ends up in the public website. Book PDFs go only in the private Supabase `books` bucket.
+- Never add a storage policy that lets the public read the `books` bucket.

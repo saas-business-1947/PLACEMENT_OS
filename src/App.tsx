@@ -19,44 +19,33 @@ import { StudentGuidanceSection } from './components/StudentGuidanceSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { FlyToBag, FlyingBook } from './components/FlyToBag';
-import { getMultiBookOffer } from './utils/pricing';
-import { Check, ShoppingBag, Zap } from 'lucide-react';
-import { supabase } from './utils/supabase';
+import { quote } from './data/catalog';
+import { Check } from 'lucide-react';
 
 export default function App() {
-  // Initialize cart and wishlist from Supabase on mount
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    // Load cart from Supabase
-    supabase.from('cart_items').select('*').then(({ data: cartData, error }) => {
-      if (!error && cartData) {
-        setCartItems(cartData as CartItem[]);
-      }
-    });
-    // Load wishlist from Supabase
-    supabase.from('wishlist_ids').select('*').then(({ data: wishlistData, error }) => {
-      if (!error && wishlistData) {
-        setWishlistIds(wishlistData.map((item: { id: string }) => item.id));
-      }
-    });
-  }, []);
-
-  // Sync cart to Supabase on changes
-  useEffect(() => {
-    supabase.from('cart_items').upsert(cartItems).then(({ error }) => {
-      if (error) console.error('Error syncing cart to Supabase:', error);
-    });
-  }, [cartItems]);
-
-  // Sync wishlist to Supabase on changes
-  useEffect(() => {
-    const wishlistToSave = wishlistIds.map((id) => ({ id }));
-    supabase.from('wishlist_ids').upsert(wishlistToSave).then(({ error }) => {
-      if (error) console.error('Error syncing wishlist to Supabase:', error);
-    });
-  }, [wishlistIds]);
+  // Cart and wishlist live only in this browser (localStorage). They used to be
+  // written to shared Supabase tables with no user id, so every visitor saw
+  // and overwrote the same cart.
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('placement_cart') || '[]') as CartItem[];
+      // Keep only books that still exist, with fresh catalog data and quantity 1.
+      return saved
+        .map((item) => BOOKS.find((b) => b.id === item.book?.id))
+        .filter((b): b is Book => Boolean(b))
+        .map((book) => ({ book, quantity: 1, format: 'PDF' }));
+    } catch {
+      return [];
+    }
+  });
+  const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('placement_wishlist') || '[]') as string[];
+      return saved.filter((id) => BOOKS.some((b) => b.id === id));
+    } catch {
+      return [];
+    }
+  });
 
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [readerBook, setReaderBook] = useState<Book | null>(null);
@@ -65,7 +54,6 @@ export default function App() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutDiscount, setCheckoutDiscount] = useState(0);
   const [checkoutPromoCode, setCheckoutPromoCode] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [notification, setNotification] = useState<string | null>(null);
 
   // "Fly to bag" animation state: last pointer position + books in flight
@@ -134,18 +122,18 @@ export default function App() {
     }, 3000);
   };
 
-  const handleAddToCart = (book: Book, format: string = 'Digital Bundle (PDF + EPUB + Cheat Sheets)') => {
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.book.id === book.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.book.id === book.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...prev, { book, quantity: 1, format }];
-    });
+  const handleAddToCart = (book: Book, format: string = 'PDF') => {
+    if (!book.available) {
+      showNotification(`"${book.title}" is coming soon.`);
+      return;
+    }
+    if (cartItems.some((item) => item.book.id === book.id)) {
+      setIsCartOpen(true);
+      return;
+    }
+    setCartItems((prev) =>
+      prev.some((item) => item.book.id === book.id) ? prev : [...prev, { book, quantity: 1, format }]
+    );
 
     // Send the cover flying into the navbar bag icon.
     flyIdRef.current += 1;
@@ -159,33 +147,26 @@ export default function App() {
   };
 
   const handleAddBundleToCart = () => {
-    // All 10 books go in at their normal price; the 10-book tier in the cart
-    // brings the total down to the flat library price.
-    const bundleItems: CartItem[] = BOOKS.map((book) => ({
-      book,
-      quantity: 1,
-      format: 'Complete 10-Book Survival Kit Bundle (PDF + EPUB)',
-    }));
-
-    setCartItems(bundleItems);
+    const bundleBooks = BOOKS.filter((book) => BUNDLE_DEAL.includedBookIds.includes(book.id));
+    const availableBooks = bundleBooks.filter((book) => book.available);
+    if (availableBooks.length < bundleBooks.length) {
+      showNotification('The bundle opens once all the books are ready.');
+      return;
+    }
+    // All books go in at their normal price; the bundle price is applied in the bag.
+    setCartItems((prev) => [
+      ...prev.filter((item) => !BUNDLE_DEAL.includedBookIds.includes(item.book.id)),
+      ...availableBooks.map((book) => ({ book, quantity: 1, format: 'PDF' })),
+    ]);
     setIsCartOpen(true);
-    showNotification(
-      `🎉 All 10 E-Books added — the full library price of ₹${BUNDLE_DEAL.price} is applied in the bag.`
-    );
+    showNotification(`All ${bundleBooks.length} placement e-books added. The bundle price of ₹${BUNDLE_DEAL.price} is applied in the bag.`);
   };
 
+  // Each e-book is bought once, so quantity can only go down to zero (removal).
   const handleUpdateQuantity = (bookId: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => {
-          if (item.book.id === bookId) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[]
-    );
+    if (delta < 0) {
+      setCartItems((prev) => prev.filter((item) => item.book.id !== bookId));
+    }
   };
 
   const handleRemoveFromCart = (bookId: string) => {
@@ -216,14 +197,13 @@ export default function App() {
     setCartItems([]);
   };
 
-  const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
-  const cartSubtotal = cartItems.reduce((acc, item) => acc + item.book.price * item.quantity, 0);
-  const cartTotal = cartSubtotal - (getMultiBookOffer(cartItems)?.amount ?? 0);
+  const cartCount = cartItems.length;
+  const cartTotal = quote(cartItems.map((item) => item.book.id)).total;
   const wishlistBooks = BOOKS.filter((b) => wishlistIds.includes(b.id));
-  const featuredBook = BOOKS[0]; // AI for Placements
+  const featuredBook = BOOKS[0];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#0c0c0e] text-stone-900 dark:text-stone-100 selection:bg-stone-900 selection:text-amber-50 dark:selection:bg-amber-400 dark:selection:text-stone-950 transition-colors duration-300">
+    <div className="min-h-screen bg-paper dark:bg-night text-ink dark:text-stone-100 selection:bg-clay selection:text-white transition-colors duration-300">
       {/* Toast Notification */}
       <AnimatePresence>
         {notification && (
@@ -232,15 +212,15 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: 'spring', damping: 24, stiffness: 320 }}
-            className="fixed bottom-6 right-6 z-50 bg-stone-900 dark:bg-stone-800 text-white text-xs px-4 py-3 rounded-xl shadow-2xl border border-stone-800 dark:border-stone-700 flex items-center gap-2"
+            className="fixed bottom-6 right-6 left-6 sm:left-auto z-50 bg-ink dark:bg-night-raised text-stone-100 text-[13px] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 max-w-md"
           >
-            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Check className="w-4 h-4 text-orange-300 shrink-0" />
             <span>{notification}</span>
             <button
               onClick={() => setIsCartOpen(true)}
-              className="ml-2 underline text-amber-300 hover:text-white cursor-pointer font-semibold"
+              className="ml-auto pl-2 underline underline-offset-4 text-stone-300 hover:text-white cursor-pointer font-semibold whitespace-nowrap"
             >
-              View Cart
+              View bag
             </button>
           </motion.div>
         )}
@@ -254,10 +234,6 @@ export default function App() {
         wishlistCount={wishlistIds.length}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenSampleReader={() => setReaderBook(featuredBook)}
-        onOpenSearch={() => {
-          const catElem = document.getElementById('catalog');
-          catElem?.scrollIntoView({ behavior: 'smooth' });
-        }}
         onAddBundleToCart={handleAddBundleToCart}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
@@ -277,15 +253,9 @@ export default function App() {
       {/* Main Content */}
       <main>
         {/* Hero Section */}
-        <Hero
-          featuredBook={featuredBook}
-          onSelectBook={setSelectedBook}
-          onOpenSampleReader={setReaderBook}
-          onAddToCart={handleAddToCart}
-          onAddBundleToCart={handleAddBundleToCart}
-        />
+        <Hero books={BOOKS} onSelectBook={setSelectedBook} onOpenSampleReader={setReaderBook} />
 
-        {/* Catalog Section with all 10 books */}
+        {/* Catalog Section */}
         <Catalog
           books={BOOKS}
           onSelectBook={setSelectedBook}
@@ -294,12 +264,10 @@ export default function App() {
           onAddBundleToCart={handleAddBundleToCart}
           wishlistIds={wishlistIds}
           onToggleWishlist={handleToggleWishlist}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
         />
 
         {/* Student Problems & Solutions Guidance */}
-        <StudentGuidanceSection onAddBundleToCart={handleAddBundleToCart} />
+        <StudentGuidanceSection books={BOOKS} onSelectBook={setSelectedBook} />
 
         {/* Student FAQ & Compatibility */}
         <FaqSection />

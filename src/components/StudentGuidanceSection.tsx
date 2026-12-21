@@ -1,172 +1,90 @@
 import React from 'react';
-import { motion } from 'motion/react';
-import { Bot, Users, Compass, ShieldAlert, Sparkles, ArrowRight, FileText, Code2 } from 'lucide-react';
-import { BUNDLE_DEAL } from '../data/books';
-import { formatPrice } from '../utils/format';
+import { ArrowUpRight } from 'lucide-react';
+import { Book } from '../data/books';
+import { accentOf } from './Book3D';
 
 interface StudentGuidanceSectionProps {
-  onAddBundleToCart: () => void;
+  books: Book[];
+  onSelectBook: (book: Book) => void;
 }
 
-export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({
-  onAddBundleToCart,
-}) => {
-  const problems = [
-    {
-      icon: Bot,
-      problem: 'AI Pressure & Tech Uncertainty',
-      tag: 'Problem #1',
-      description:
-        'Recruiters expect you to know GenAI, Docker, and modern stacks that your college never taught. You feel behind and fear automation.',
-      solution: 'AI for Placement Prep + 14-Day Tech Sprint Blueprint',
-      action: 'Learn to use AI as your personal mock interviewer instead of fearing it.',
-    },
-    {
-      icon: ShieldAlert,
-      problem: 'Round 1 Aptitude Elimination',
-      tag: 'Problem #2',
-      description:
-        'Over 85% of applicants are filtered out before anyone reads their GitHub or resume. 1 mark in speed math decides your entire shortlist.',
-      solution: 'Cracking Aptitude with AI',
-      action: 'Master the 25 recurring Quant patterns and tactical speed triage.',
-    },
-    {
-      icon: Users,
-      problem: 'GD Fish Markets & Interview Freezes',
-      tag: 'Problem #3',
-      description:
-        'Shouting candidates in group discussions drown out your voice, and nerves make you stutter when asked "Tell me about yourself".',
-      solution: 'The GD Champion Playbook + Selling Skills for Engineers',
-      action: 'Learn non-aggressive leadership phrases and project storytelling frameworks.',
-    },
-    {
-      icon: Compass,
-      problem: 'CTC Confusion & Lowball Offers',
-      tag: 'Problem #4',
-      description:
-        'Signing 3-year restrictive service bonds or accepting inflated CTCs without understanding actual in-hand monthly take-home cash.',
-      solution: 'Fresher Offer Negotiation + Business Acumen 101',
-      action: 'Decode base pay, evaluate multiple offers, and talk like a product owner.',
-    },
-    {
-      icon: FileText,
-      problem: 'Resume Rejections & Zero Callbacks',
-      tag: 'Problem #5',
-      description:
-        'Hundreds of applications sent with no replies, because the resume never parsed or the bullets describe duties instead of results.',
-      solution: 'Resume That Gets Interviews + LinkedIn & Personal Branding',
-      action: 'Rebuild the one-page resume and profile recruiters actually search for.',
-    },
-    {
-      icon: Code2,
-      problem: 'Coding Rounds & Technical Assessments',
-      tag: 'Problem #6',
-      description:
-        'Solving hundreds of practice problems but freezing in the 90-minute company test when the timer and test cases are real.',
-      solution: 'DSA & Coding Round Survival Guide',
-      action: 'Trade random practice for the five patterns and a 30-day revision plan.',
-    },
-  ];
+const ROUNDS: { bookId: string; round: string; problem: string }[] = [
+  {
+    bookId: 'aptitude-pack',
+    round: 'The online test',
+    problem: 'Most applicants are filtered out here, before anyone reads a resume. Speed and accuracy decide it.',
+  },
+  {
+    bookId: 'coding-round-pack',
+    round: 'The coding round',
+    problem: 'You can solve problems at home, then freeze when the timer and the hidden test cases are real.',
+  },
+  {
+    bookId: 'interview-answers-pack',
+    round: 'The interview',
+    problem: '"Tell me about yourself" and your final-year project, explained clearly instead of from memory.',
+  },
+];
 
+const STEPS = [
+  { n: '01', title: 'Pay by UPI or card', body: 'Checkout runs through Razorpay. The price you see is the price you pay.' },
+  { n: '02', title: 'Download on screen', body: 'Your PDF links appear as soon as the payment is confirmed.' },
+  { n: '03', title: 'Keep your library link', body: 'We email a receipt with a link, so you can download again later.' },
+];
+
+export const StudentGuidanceSection: React.FC<StudentGuidanceSectionProps> = ({ books, onSelectBook }) => {
   return (
-    <section id="solutions" className="py-20 md:py-28 border-t border-stone-200/80 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-950/70 transition-colors">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Section Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.55 }}
-          className="max-w-3xl mb-16"
-        >
-          <div className="text-xs uppercase tracking-wider text-amber-800 dark:text-amber-400 font-bold mb-3">
-            The Final Year Roadmap
-          </div>
-          <h2 className="font-editorial text-3xl sm:text-5xl font-medium tracking-tight text-stone-900 dark:text-stone-100 mb-6 leading-tight">
-            Every challenge you face between Day-1 and graduation has a tactical answer.
-          </h2>
-          <p className="text-base sm:text-lg text-stone-600 dark:text-stone-300 leading-relaxed font-normal">
-            College placement isn't a test of natural genius—it's a test of structured preparation,
-            emotional composure, and knowing what corporate hiring panels actually grade.
-          </p>
-        </motion.div>
-
-        {/* 6 Problem-Solution Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-          {problems.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="p-6 sm:p-7 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 hover:dark:border-stone-700 flex flex-col justify-between shadow-xs hover:shadow-lg transition-all duration-300"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 flex items-center justify-center border border-amber-200/50 dark:border-amber-800/60">
-                      <Icon className="w-5 h-5 text-stone-800 dark:text-amber-300" />
-                    </div>
-                    <span className="text-[11px] font-mono font-semibold text-stone-400 dark:text-stone-500">
-                      {item.tag}
-                    </span>
-                  </div>
-
-                  <h3 className="font-editorial text-xl font-bold text-stone-900 dark:text-stone-100 mb-2">
-                    {item.problem}
-                  </h3>
-
-                  <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-4">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-stone-100 dark:border-stone-800">
-                  <div className="text-[10px] uppercase tracking-wider text-stone-400 dark:text-stone-500 font-bold mb-1">
-                    The E-Book Solution:
-                  </div>
-                  <div className="text-xs font-semibold text-stone-900 dark:text-stone-200 mb-1">
-                    {item.solution}
-                  </div>
-                  <div className="text-[11px] text-emerald-800 dark:text-emerald-400 font-medium">
-                    → {item.action}
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Bottom Callout Banner */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.5 }}
-          className="p-8 rounded-2xl bg-stone-900 dark:bg-stone-900 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl border border-stone-800"
-        >
-          <div>
-            <h3 className="font-editorial text-2xl font-bold mb-1">
-              Ready to eliminate placement stress?
-            </h3>
-            <p className="text-xs text-stone-400 max-w-lg">
-              Download the complete 10-book survival kit for {formatPrice(BUNDLE_DEAL.price, 'INR')} or choose the individual playbook for your immediate upcoming drive.
+    <section id="solutions" className="scroll-mt-24 py-20 md:py-28 border-b border-rule/70 dark:border-stone-800">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6">
+        <div className="grid md:grid-cols-12 gap-10">
+          <div className="md:col-span-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-clay dark:text-orange-300 mb-4">Where to start</p>
+            <h2 className="font-editorial text-4xl font-medium tracking-[-0.015em] text-ink dark:text-stone-50">
+              Which round worries you?
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-ink-soft dark:text-stone-400">
+              Fresher hiring usually comes down to the same three rounds. Start with the one you're least ready for.
             </p>
           </div>
 
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={onAddBundleToCart}
-            className="px-6 py-3.5 text-xs font-bold bg-amber-300 hover:bg-amber-200 text-stone-950 rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow-md flex items-center gap-2"
-          >
-            <span>Get All 10 Books ({formatPrice(BUNDLE_DEAL.price, 'INR')})</span>
-            <ArrowRight className="w-4 h-4" />
-          </motion.button>
-        </motion.div>
+          <ol className="md:col-span-8 border-t border-ink/80 dark:border-stone-600">
+            {ROUNDS.map((r, i) => {
+              const book = books.find((b) => b.id === r.bookId);
+              if (!book) return null;
+              return (
+                <li key={r.bookId} className="border-b border-rule dark:border-stone-800">
+                  <button
+                    onClick={() => onSelectBook(book)}
+                    className="group w-full text-left grid grid-cols-[auto_1fr_auto] gap-5 sm:gap-8 py-7 items-start cursor-pointer"
+                  >
+                    <span className="font-editorial text-[40px] leading-none text-rule dark:text-stone-700 tabular-nums">
+                      {i + 1}
+                    </span>
+                    <span>
+                      <span className="block font-editorial text-2xl text-ink dark:text-stone-50">{r.round}</span>
+                      <span className="block mt-2 text-[15px] leading-relaxed text-ink-soft dark:text-stone-400 max-w-lg">{r.problem}</span>
+                      <span className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-ink dark:text-stone-200">
+                        <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: accentOf(book.id) }} />
+                        {book.title}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="w-5 h-5 mt-2 text-ink-soft group-hover:text-ink group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform dark:text-stone-500 dark:group-hover:text-stone-200" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="mt-20 grid sm:grid-cols-3 gap-8 sm:gap-10">
+          {STEPS.map((s) => (
+            <div key={s.n} className="border-t border-rule dark:border-stone-800 pt-5">
+              <span className="font-mono text-[11px] text-clay dark:text-orange-300">{s.n}</span>
+              <h3 className="mt-2 font-editorial text-xl text-ink dark:text-stone-50">{s.title}</h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-ink-soft dark:text-stone-400">{s.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
