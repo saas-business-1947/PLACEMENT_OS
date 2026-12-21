@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
-import { SHOW_COUNT_FROM, STORE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config';
+import { SAMPLE_PDF, SHOW_COUNT_FROM } from './config';
 
 /* ---------- the opening sequence ----------
    1. A sentence types out, with three topics as chips holding empty boxes.
@@ -225,11 +225,6 @@ type Status = 'idle' | 'sending' | 'joined' | 'error';
 
 const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 
-const headers = {
-  apikey: SUPABASE_PUBLISHABLE_KEY,
-  'Content-Type': 'application/json',
-};
-
 /** Where the visitor came from, from ?ref=... in the link (for example a WhatsApp group). */
 function sourceFromUrl() {
   const ref = new URLSearchParams(window.location.search).get('ref') || '';
@@ -239,29 +234,25 @@ function sourceFromUrl() {
 
 async function fetchCount(): Promise<number | null> {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/waitlist_count`, {
-      method: 'POST',
-      headers,
-      body: '{}',
-    });
+    const res = await fetch('/api/waitlist');
     if (!res.ok) return null;
-    const n = Number(await res.json());
-    return Number.isFinite(n) ? n : null;
+    const data = await res.json();
+    return typeof data.count === 'number' ? data.count : null;
   } catch {
     return null;
   }
 }
 
-async function join(email: string): Promise<'joined' | 'invalid' | 'failed'> {
+async function join(email: string, trap: string, elapsed: number): Promise<'joined' | 'invalid' | 'busy' | 'failed'> {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+    const res = await fetch('/api/waitlist', {
       method: 'POST',
-      headers: { ...headers, Prefer: 'return=minimal' },
-      body: JSON.stringify({ email, source: sourceFromUrl() }),
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, source: sourceFromUrl(), website: trap, t: elapsed }),
     });
-    // 409 means the email is already on the list: that's a success for the student.
-    if (res.ok || res.status === 409) return 'joined';
+    if (res.ok) return 'joined';
     if (res.status === 400) return 'invalid';
+    if (res.status === 429) return 'busy';
     return 'failed';
   } catch {
     return 'failed';
@@ -283,13 +274,8 @@ const SignUp = ({ count, onJoined }: { count: number | null; onJoined: () => voi
       setMessage("That email doesn't look right. Try again?");
       return;
     }
-    // Bots fill the hidden field or submit instantly: show success, save nothing.
-    if (trap || Date.now() - shownAt.current < 1200) {
-      setStatus('joined');
-      return;
-    }
     setStatus('sending');
-    const result = await join(clean);
+    const result = await join(clean, trap, Date.now() - shownAt.current);
     if (result === 'joined') {
       setStatus('joined');
       onJoined();
@@ -298,7 +284,9 @@ const SignUp = ({ count, onJoined }: { count: number | null; onJoined: () => voi
       setMessage(
         result === 'invalid'
           ? "That email doesn't look right. Try again?"
-          : 'Something went wrong on our side. Please try again in a minute.',
+          : result === 'busy'
+            ? 'Too many tries from here. Please wait a while and try again.'
+            : 'Something went wrong on our side. Please try again in a minute.',
       );
     }
   };
@@ -374,7 +362,7 @@ const SignUp = ({ count, onJoined }: { count: number | null; onJoined: () => voi
         {status === 'error' ? (
           <span className="text-clay-deep">{message}</span>
         ) : status === 'joined' ? (
-          <a href={STORE_URL} className="underline decoration-rule underline-offset-4 hover:text-ink">
+          <a href={SAMPLE_PDF} className="underline decoration-rule underline-offset-4 hover:text-ink">
             Read a free sample chapter while you wait
           </a>
         ) : count !== null && count >= SHOW_COUNT_FROM ? (
@@ -438,9 +426,9 @@ export const WaitlistPage = () => {
 
       {final ? (
         <motion.footer {...rise(0.45)} className="pb-6 text-center text-[12px] text-ink-soft/70">
-          <a href={`${STORE_URL}/privacy`} className="hover:text-ink">Privacy</a>
+          <a href={SAMPLE_PDF} className="hover:text-ink">Free sample chapter</a>
           <span className="mx-2">·</span>
-          <a href={STORE_URL} className="hover:text-ink">See the books</a>
+          <a href="/privacy" className="hover:text-ink">Privacy</a>
         </motion.footer>
       ) : (
         <p className="pb-6 text-center text-[11px] uppercase tracking-[0.18em] text-ink-soft/50">Tap anywhere to skip</p>
