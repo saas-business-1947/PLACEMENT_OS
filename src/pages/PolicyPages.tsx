@@ -102,6 +102,7 @@ export const PrivacyPage = () => (
     <ul>
       <li>Your name and email address, so we can send your receipt and download links.</li>
       <li>Your phone number, only if you choose to give it.</li>
+      <li>Your email address if you join our waiting list, so we can tell you when sales open. Ask us and we'll remove it.</li>
       <li>Order details: which books you bought, the amount and the payment reference from Razorpay.</li>
     </ul>
     <p>We never see or store your card number, UPI PIN or bank details. Razorpay handles the payment.</p>

@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@source "./";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --color-paper: #f3eee4;
+  --color-paper-deep: #e9e1d2;
+  --color-ink: #1d1b17;
+  --color-ink-soft: #57524a;
+  --color-rule: #d9cfbd;
+  --color-clay: #b4532a;
+  --color-clay-deep: #8f3d1c;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Faint paper texture, the same one the store uses. */
+.paper-grain {
+  background-image: radial-gradient(rgba(29, 27, 23, 0.045) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background: var(--color-clay);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+}
