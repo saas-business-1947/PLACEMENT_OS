@@ -68,7 +68,7 @@ export const Hero: React.FC<HeroProps> = ({ books, onSelectBook, onOpenSampleRea
           </h1>
           <p className="mt-6 text-[17px] leading-relaxed text-ink-soft dark:text-stone-400 max-w-[34rem]">
             Solved aptitude questions, the coding patterns that keep coming back, and interview answers you can make your
-            own. Plus {books.length - shelfBooks.length} career skills books for the job hunt and your first year at work.
+            own. Plus an SQL book and {books.filter((b) => b.category === 'Career Skills').length} career skills books, {books.length} in all.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">

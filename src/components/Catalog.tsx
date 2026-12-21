@@ -146,13 +146,16 @@ export const Catalog: React.FC<CatalogProps> = ({
         <div className="max-w-6xl mx-auto px-5 sm:px-6">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-14">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-clay dark:text-orange-300 mb-4">The books</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-clay dark:text-orange-300 mb-4">
+                Placement books · {placementBooks.length}
+              </p>
               <h2 className="font-editorial text-4xl sm:text-5xl font-medium tracking-[-0.015em] text-ink dark:text-stone-50 max-w-xl">
                 Books for each round.
               </h2>
             </div>
             <p className="text-[15px] text-ink-soft dark:text-stone-400 max-w-sm">
-              Pick the round you're worried about, or read a free sample first to see if the style suits you.
+              {books.length} books in all: {placementBooks.length} for the placement rounds here, and {careerBooks.length} career
+              skills books further down. Every book has a free sample.
             </p>
           </div>
 
@@ -224,7 +227,7 @@ export const Catalog: React.FC<CatalogProps> = ({
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-14">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-clay dark:text-orange-300 mb-4">
-                  Career skills
+                  Career skills · {careerBooks.length}
                 </p>
                 <h2 className="font-editorial text-4xl sm:text-5xl font-medium tracking-[-0.015em] text-ink dark:text-stone-50 max-w-xl">
                   For the job hunt and the first year at work.
